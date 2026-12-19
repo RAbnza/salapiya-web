@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Signed and hashed test copies: their bytes must never change.
+scripts/fixtures/** -text
+*.woff2 binary
+*.png binary
+src/assets/brand/** -text

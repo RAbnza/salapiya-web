@@ -1,0 +1,10 @@
+build/
+.react-router/
+node_modules/
+pnpm-lock.yaml
+src/generated/
+scripts/fixtures/
+mockups/
+docs/
+# Kept line for line like plan §8, so the two are easy to compare.
+src/styles/tokens.css

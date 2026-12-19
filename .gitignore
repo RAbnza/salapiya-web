@@ -1,4 +1,12 @@
 CLAUDE.md
-WEBSITE_PLAN.md
 docs-handoff.md
 mockups/
+
+node_modules/
+build/
+.react-router/
+.vercel/
+src/generated/
+.env
+.env.*
+*.log

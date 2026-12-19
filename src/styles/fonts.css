@@ -1,0 +1,9 @@
+/* Geist 1.800, the app's own file (salapiya-app: apps/salapiya/assets/fonts/geist/regular.ttf),
+   compressed to WOFF2 once. SIL Open Font License 1.1: see ../assets/fonts/OFL.txt. */
+@font-face {
+  font-family: "Geist";
+  src: url("../assets/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

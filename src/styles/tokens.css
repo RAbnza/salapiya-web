@@ -1,0 +1,109 @@
+/* Salapiya website tokens: colours from plan §8 (salapiya-app DESIGN_SYSTEM §3 at 0.9.0),
+   plus the same section's spacing, type, radius and motion values. Approved in stage 1.
+   Components use these and nothing else. */
+
+:root {
+  color-scheme: light dark;
+  --canvas: #F4F4F7; --surface: #FFFFFF; --raised: #FFFFFF; --subtle: #EFEEF3;
+  --text: #1D1B22; --secondary: #5E5C68; --border: #7A7886; --divider: #E4E3EA;
+  --primary: #6546A3; --on-primary: #FFFFFF; --hover: #573A91; --pressed: #4A2F7E;
+  --selection: #EEE9F8; --on-selection: #4A2F7E; --scrim: rgb(0 0 0 / 0.44);
+  --success: #146C43; --success-surface: #EDF8F1;
+  --warning: #8A4B0F; --warning-surface: #FFF4DF;
+  --error: #B42318; --error-surface: #FFF0ED;
+  --information: #235EA7; --information-surface: #EDF4FF;
+  --accent-violet: #6546A3; --accent-teal: #266C80; --accent-plum: #9A4C72;
+  --accent-ochre: #80631B; --accent-blue: #395EB2; --accent-neutral: #59616F;
+  --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.04);
+
+  /* Fonts */
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Type scale (size / line height), in rem so browser text size scales it */
+  --display-large: 600 2.8125rem/3.25rem var(--font-sans);   /* 45 / 52 */
+  --display-medium: 600 2.25rem/2.75rem var(--font-sans);    /* 36 / 44 */
+  --headline-medium: 600 1.5rem/2rem var(--font-sans);       /* 24 / 32 */
+  --title-large: 600 1.125rem/1.625rem var(--font-sans);     /* 18 / 26 */
+  --title-medium: 600 1rem/1.5rem var(--font-sans);          /* 16 / 24 */
+  --body-large: 400 1rem/1.5rem var(--font-sans);            /* 16 / 24 */
+  --body-medium: 400 0.875rem/1.25rem var(--font-sans);      /* 14 / 20 */
+  --body-small: 400 0.75rem/1rem var(--font-sans);           /* 12 / 16 */
+  --label-large: 600 0.875rem/1.25rem var(--font-sans);      /* 14 / 20 */
+  --label-small: 600 0.6875rem/1rem var(--font-sans);        /* 11 / 16 */
+  --label-small-tracking: 0.0375rem;                          /* +0.6 */
+
+  /* Spacing */
+  --space-xxs: 2px; --space-xs: 4px; --space-sm: 8px; --space-md: 12px;
+  --space-lg: 16px; --space-xl: 24px; --space-xxl: 32px; --space-xxxl: 48px;
+  --target: 48px;
+  --page-gutter: 16px; --section-gap: 24px; --card-gap: 12px; --card-padding: 16px;
+
+  /* Corners */
+  --radius-control: 10px; --radius-card: 14px; --radius-overlay: 20px; --radius-pill: 999px;
+
+  /* Widths */
+  --content-max: 1280px; --reading-max: 640px; --review-max: 760px;
+  --bar-height: 64px;
+  --logo-bar: 36px; --logo-hero: 168px; --icon: 24px; --icon-in-button: 20px;
+  --hairline: 1px; --focus-width: 2px; --focus-offset: 2px;
+  --shot-phone-h: min(46vh, 26rem); --shot-desktop-w: 100%;
+
+  /* Motion */
+  --quick: 100ms; --short: 160ms; --medium: 240ms; --long: 360ms; --moment: 1200ms;
+  --exit-medium: 180ms; /* 75% of medium */
+  --ease-enter: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --press-icon: 0.94; --press-button: 0.96; --press-card: 0.98;
+  --distance: 24px; --stagger: 30ms;
+}
+
+@media (min-width: 600px) {
+  :root { --page-gutter: 24px; --section-gap: 32px; --card-gap: 16px; --card-padding: 20px; }
+}
+@media (min-width: 1440px) {
+  :root { --page-gutter: 32px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #131318; --surface: #1C1C23; --raised: #25242D; --subtle: #2A2932;
+    --text: #F2F1F5; --secondary: #B9B7C3; --border: #8D8B99; --divider: #35343E;
+    --primary: #CABDFA; --on-primary: #1E1730; --hover: #D7CDFB; --pressed: #BBABF3;
+    --selection: #30284A; --on-selection: #DDD3FC; --scrim: rgb(0 0 0 / 0.64);
+    --success: #75D5A5; --success-surface: #142B22;
+    --warning: #F3C16B; --warning-surface: #312716;
+    --error: #FDA29B; --error-surface: #371D22;
+    --information: #9AC5FF; --information-surface: #19283B;
+    --accent-violet: #CABDFA; --accent-teal: #79C4D2; --accent-plum: #E6BCD4;
+    --accent-ochre: #E4C572; --accent-blue: #A9BCFF; --accent-neutral: #B9B9C6;
+    --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.36);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #131318; --surface: #1C1C23; --raised: #25242D; --subtle: #2A2932;
+  --text: #F2F1F5; --secondary: #B9B7C3; --border: #8D8B99; --divider: #35343E;
+  --primary: #CABDFA; --on-primary: #1E1730; --hover: #D7CDFB; --pressed: #BBABF3;
+  --selection: #30284A; --on-selection: #DDD3FC; --scrim: rgb(0 0 0 / 0.64);
+  --success: #75D5A5; --success-surface: #142B22;
+  --warning: #F3C16B; --warning-surface: #312716;
+  --error: #FDA29B; --error-surface: #371D22;
+  --information: #9AC5FF; --information-surface: #19283B;
+  --accent-violet: #CABDFA; --accent-teal: #79C4D2; --accent-plum: #E6BCD4;
+  --accent-ochre: #E4C572; --accent-blue: #A9BCFF; --accent-neutral: #B9B9C6;
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.36);
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+@media (prefers-contrast: more) {
+  :root {
+    --secondary: var(--text); --border: var(--text); --divider: var(--text);
+    --success-surface: var(--surface); --warning-surface: var(--surface);
+    --error-surface: var(--surface); --information-surface: var(--surface);
+    --shadow-overlay: none;
+  }
+}
