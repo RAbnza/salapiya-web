@@ -39,7 +39,8 @@ export function Bar() {
   return (
     <header className={styles.bar}>
       <div className={styles.inner}>
-        <Link to="/" className={styles.logo}>
+        {/* On Home, the logo hand-off (plan §8) fades this logo in as the big one goes under. */}
+        <Link to="/" className={styles.logo} data-handoff-bar={pathname === "/" || undefined}>
           {/* The logo files are used as they are: never redrawn or recoloured (plan §8). */}
           <img
             className="only-light"

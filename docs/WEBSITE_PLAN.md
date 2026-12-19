@@ -149,11 +149,14 @@ Stage 2 installed only what it uses: React 19.3.1, React Router 7.18.8, Vite 8.4
 
 Stage 3 added `@material-symbols/svg-400` 0.51.0, `sharp` 0.35.6, `@testing-library/react` 16.3.3 with its peer `@testing-library/dom` 10.4.2, `@playwright/test` 1.66.1 and `@axe-core/playwright` 4.14.1. One package outside the list above: `jsdom` 31.3.0, the browser stand-in Vitest needs to run Testing Library. It's maintained, runs offline and only ever runs in tests. sharp comes with prebuilt binaries for Windows and Linux, so it needs no install script either. Playwright's Chromium is a separate download, once per machine: `pnpm exec playwright install chromium`.
 
+Stage 4 added `animejs` 4.5.0, the last 4.x (22 June 2026). anime.js 5 is out (5.1.0 on 16 December 2026), but the plan says 4 and 4 does everything Home needs, so moving up is a later choice, like React Router 8. It has no dependencies and no install script, and only Home's motion chunk imports it, after the page is on screen. What's new reads the notes files with a few lines of its own (`src/notes.ts`), not a markdown package: the files use only paragraphs, `- ` lists and `## ` headings.
+
 **Not adding:** a UI component library (the app's look is simple to build from tokens), a state library (one small JSON file), a CMS, analytics, or a second animation library (CSS transitions cover hover and focus, anime.js the rest).
 
 ## 7. Vercel
 
 - **Project:** imported from the website's repository as plain static output (`"framework": null` in `vercel.json`, since `ssr: false` leaves no server to run). A build is `pnpm install --frozen-lockfile`, then `pnpm build`: `node scripts/fetch-release.mjs`, `node scripts/fetch-screenshots.mjs`, `react-router build`, then `node scripts/csp.mjs`. Vercel serves `build/client` as is.
+- **The 404:** every path that isn't a page matches a `*` route. `react-router.config.ts` prerenders it as `/404` and its `buildEnd` moves `404/index.html` to `build/client/404.html`, which Vercel serves for a missing page with a 404 status, and so does `scripts/serve-build.mjs`.
 - **Production and previews:** `main` deploys to production; every pull request gets its own preview link.
 - **Plan:** Hobby (free). It's for personal, non-commercial projects, and Salapiya is free with no ads. Traffic stays tiny because the downloads come from GitHub, not Vercel.
 - **Settings it needs:**
@@ -308,6 +311,9 @@ The app's motion tokens, for anime.js and CSS:
 | Press scale | 0.94 icons, 0.96 buttons, 0.98 cards | How far a press sinks |
 | Distance | 24 px | How far things slide in |
 | Stagger | 30 ms, at most 6 items | A group arriving together |
+| Scroll smoothing | `sync: 0.25` | How far the scroll story trails the scroll before it settles |
+| Hand-off | rises 48, shrinks to 65% | Home's big logo going under the bar |
+| Tour | 96% scale; reading line at 72% of the window (50% on a wide screen); a part at least 55% of the window tall (70% wide), 30% more after the last | The pinned tour |
 
 **Rules, the app's own:**
 - Only position, scale and opacity: no blur and nothing that redraws the whole page every frame.
@@ -320,6 +326,12 @@ The app's motion tokens, for anime.js and CSS:
   - **The closing Download card** rises 24 and settles on `spring`, once.
   - Sections sliding in 24 as they scroll into view, staggered, once; buttons sinking on press; disclosures growing open. Nothing else. (The version roll is gone: layer 3 can't verify a newer release's files, so it never swaps the version in place.)
 - With reduced motion, without JavaScript, or in a window under 560 tall (large text), Home is the plain stacked page: each part has its own screenshot under it, nothing is pinned and nothing moves.
+
+**How it's built (stage 4):**
+- The values are in `tokens.css`, the table's new rows included. `src/motion.ts` is the one helper: it reads them, and it's the only file that imports anime.js.
+- The head script adds `motion` to `<html>` before the first paint when motion may run, so Home is laid out for the scroll story from the start instead of jumping after it loads. `home.module.css` only pins the tour while that class is there.
+- The helper runs inside an anime.js scope that watches reduced motion, the 560 height and the 1000 width. When one changes, it reverts everything and starts again, or stops and takes the class off.
+- `src/routes/home-motion.ts` says what moves: the hand-off and the tour are timelines tied to the scroll with `onScroll`; the tour's is measured from where the parts sit, and built again when the layout changes size. Sections slide in once with `onScroll` too, and anything already on screen is never hidden.
 
 ### Icons, logos and images
 
@@ -403,19 +415,20 @@ I drafted this in stage 1, with 0.9.0's figures. Versions, sizes, dates and hash
 **What's new** (`/whats-new`)
 - Title: "What's new". Line: "Every version's notes, newest first: the same text Salapiya shows after an update."
 - Each version: "‹0.9.0› · ‹15 Dec 2026›" as its heading, then that version's notes file as written, its `##` headings as section titles.
-- At the end: "Versions before 0.8.0 have their notes on GitHub." with the link "Older releases on GitHub".
+- With four versions or fewer, every version is shown in full. From five on, the newest is open and each older one sits in a fold with its heading as the label.
+- At the end: "Versions before ‹0.8.0› have their notes on GitHub." with the link "Older releases on GitHub". The version is the oldest one with a notes file.
 
 **Privacy** (`/privacy`)
 - Title: "Privacy". Line: "A plain description of what happens to your records, not legal text. I wrote it from Salapiya's own design docs, so it matches the app at ‹0.9.0›."
 - **On your device:** "Everything you add is saved on your device, in Salapiya's own database. The database is encrypted, and its key is kept in your device's secure storage. You don't need an account or the internet to use Money, Debts or Life."
 - **If you connect Google:** "Connecting a Google account turns on sync. Your records are then uploaded to Salapiya's sync services, Supabase with PowerSync, so your phone and PC stay in step and Groups work. They're encrypted on the way and where they're stored, but not end to end: the people who run those services, me included, could technically reach them. The app says so too." "People in a group see that group's bills and payments, never your private records." "Salapiya never asks for bank passwords, wallet PINs or full card numbers."
-- **Backups:** "A backup is a file you make yourself, in Settings › Backup & Recovery. It holds your profile's records and their history, so you can restore them on this device or another one." *What 0.9.0's backup holds and how it's protected: to check against the code before stage 4.*
+- **Backups:** "A backup is a file you make yourself, in Settings › Backup & Recovery. It holds your Money and Life records and their history, your lists, saved drafts, settings and profile picture. It doesn't hold your files' contents, your sign-ins or your notification choices." "A backup is encrypted with a recovery secret that only you keep. Without the secret nobody can open it, me included, so keep the backup and the secret in separate places." (From 0.9.0's Backup & Recovery and Help, and I confirmed the lost-secret line.)
 - **App lock:** "App lock's PIN never leaves your device. Salapiya keeps only a salted hash of it, never the PIN itself, and the PIN is never in a backup or synced."
 - **This website:** "The website collects nothing: no cookies, no analytics, no trackers. It remembers your Light or Dark choice in your browser's own storage, and that never leaves your browser." "The downloads come from GitHub, where the releases live, and each visit asks GitHub's public API once whether there's a newer version. GitHub sees those requests as it sees any visit."
-- "Questions? Open an issue on GitHub." with the link to salapiya-app's issues.
+- "Questions? Open an issue on GitHub." with the link to salapiya-app's issues ("Open an issue on GitHub" is the link).
 
 **404**
-- Title and heading: "This page isn't here". Line: "The link may be old or mistyped." Links: "Go to Home" and "Download Salapiya".
+- Title and heading: "This page isn't here". Line: "The link may be old or mistyped." Two buttons, centred: **Download Salapiya** (the primary one) and **Go to Home**.
 
 **Shared parts**
 - Bar: the horizontal logo (alt "Salapiya, home"), "Download", "What's new", "Privacy"; on a phone they fold behind "Menu". The theme switch reads "System", "Light" or "Dark", with the label "Theme: ‹System›. Change theme".
@@ -532,6 +545,7 @@ Worked out on 19 December 2026. Each pick is a row in the [decision log](#16-dec
 - **Download's layout:** a card for this device, then "Other downloads" as rows with the SHA-256 in a fold, then install help as folds, Updating, Checking a file by hand. Without JavaScript there's one card per platform.
 - **Motion:** the scroll story in [section 8](#motion). I turned down scroll-jacking (a smooth-scroll library): it fights the keyboard, find-in-page and screen readers, and lags on slow phones.
 - **Phone versus desktop:** each visitor sees their own platform first: phone screenshots in the tour on a phone, Windows ones on a wide screen, and the other platform in the gallery after it.
+- **What's new, Privacy and the 404** (picked in stage 4): one reading column, at most 760 wide and centred like Download. What's new shows every version in full until there are five, then folds all but the newest. Privacy is headings and paragraphs, no cards. The 404 centres its heading, line and two buttons.
 
 **Wireframes** (text, as approved before the mockup):
 
@@ -593,3 +607,9 @@ Download Salapiya · Version 0.9.0 · Published 15 Dec 2026 · ✓ Signature che
 | 19 Dec 2026 | On a wide screen, Home's stacked layout puts the four parts in two columns under the first view, each with its Windows screenshot. The mockup's reduced-motion view kept them in the narrow left column with nothing beside them. |
 | 19 Dec 2026 | Styles sit in CSS cascade layers (base, ui, components, page), declared at the top of every stylesheet, because React Router doesn't load route styles after the shared ones. The show and hide rules for the theme and the platform stay outside the layers so they always win. |
 | 19 Dec 2026 | Screenshots come from salapiya-app at the release's tag, as AVIF and WebP, with their alt text in `src/content/screenshots.json`. `jsdom` joins the tests for Testing Library. |
+| 19 Dec 2026 | Stage 4: What's new, Privacy, the 404, and Home's motion with anime.js. |
+| 19 Dec 2026 | Privacy › Backups says what 0.9.0's backup holds and doesn't, and that it's encrypted with a recovery secret only the person who made it keeps: without it nobody can open the backup, me included. |
+| 19 Dec 2026 | What's new shows every version in full while there are four or fewer; from five on, only the newest is open and the older ones are folds. Privacy is a plain reading column. The 404 has two centred buttons, Download Salapiya first. |
+| 19 Dec 2026 | anime.js stays on 4 (4.5.0) though 5 is out. What's new reads the notes files with its own few lines, not a markdown package. |
+| 19 Dec 2026 | The head script adds `motion` to `<html>` when motion may run, so Home is laid out for the scroll story from the first paint. The scroll story's geometry (sync, hand-off, tour scale, reading line, part heights) joins the motion tokens in `tokens.css`. |
+| 19 Dec 2026 | The 404 is a `*` route, prerendered as `/404` and moved to `404.html` in `react-router.config.ts`'s `buildEnd`. |

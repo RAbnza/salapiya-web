@@ -150,6 +150,103 @@
     }
   }
 
+  /* ---------- The scroll story (plan §8, "Motion") ----------
+     Only while <html> has the `motion` class: JavaScript on, motion allowed, a window at least
+     560 tall. home-motion.ts moves things; this lays the page out for it. Without the class
+     the page above is the stacked layout, and the pinned column isn't shown. */
+  .media {
+    display: none;
+  }
+  .layers {
+    display: grid;
+    width: 100%;
+    max-width: 22rem;
+    margin-inline: auto;
+  }
+  .layer {
+    grid-area: 1 / 1;
+  }
+  /* The shots after the first wait below, so nothing flashes before the script takes over. */
+  .layer + .layer {
+    opacity: 0;
+    transform: translateY(var(--distance)) scale(var(--tour-scale));
+  }
+  .phoneLayers .layer {
+    height: var(--shot-phone-h);
+  }
+  .phoneLayers .layer img {
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .windowsLayers {
+    display: none;
+  }
+
+  /* The hand-off shrinks the big logo toward its top edge, under the bar. */
+  :global(:root.motion) .heroLogo img {
+    transform-origin: 50% 0;
+  }
+  :global(:root.motion) .media {
+    display: block;
+    position: sticky;
+    top: var(--bar-height);
+    z-index: 1;
+    padding-block: var(--space-md);
+    background: var(--canvas);
+  }
+  :global(:root.motion) .part .forPhone,
+  :global(:root.motion) .part .forWindows {
+    display: none;
+  }
+  :global(:root.motion) .part {
+    justify-content: center;
+    min-height: var(--tour-step);
+  }
+  :global(:root.motion) .parts {
+    padding-bottom: var(--tour-tail);
+  }
+
+  /* Wide: the text column left; one sticky Windows column right, from the first view on. */
+  @media (min-width: 1000px) {
+    :global(:root.motion) .tour {
+      display: contents;
+    }
+    :global(:root.motion) .eyebrow,
+    :global(:root.motion) .tourTitle,
+    :global(:root.motion) .parts {
+      grid-column: 1;
+    }
+    :global(:root.motion) .hero {
+      min-height: calc(100vh - var(--bar-height));
+    }
+    :global(:root.motion) .heroShot {
+      display: none;
+    }
+    :global(:root.motion) .media {
+      grid-column: 2;
+      grid-row: 1 / span 4;
+      align-self: start;
+      top: calc(var(--bar-height) + var(--space-xxl));
+      margin-top: var(--space-xxl);
+      padding-block: 0;
+      background: transparent;
+    }
+    :global(:root.motion) .phoneLayers {
+      display: none;
+    }
+    :global(:root.motion) .windowsLayers {
+      display: grid;
+      max-width: none;
+    }
+    :global(:root.motion) .parts {
+      display: flex;
+    }
+    :global(:root.motion) .part {
+      min-height: var(--tour-step-wide);
+    }
+  }
+
   /* ---------- The other platform, records, the closing card ---------- */
   .section {
     max-width: var(--content-max);

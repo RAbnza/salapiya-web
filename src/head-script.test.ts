@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectPlatform, HEAD_SCRIPT, THEME_KEY } from "./head-script";
+import { detectPlatform, HEAD_SCRIPT, MOTION_MEDIA, THEME_KEY } from "./head-script";
 
 const UA = {
   windows:
@@ -17,7 +17,12 @@ const UA = {
 };
 
 /** Runs the inline script against a stand-in page and returns what it set on <html>. */
-function run(userAgent: string, stored: string | null, storageThrows = false) {
+function run(
+  userAgent: string,
+  stored: string | null,
+  storageThrows = false,
+  media: { reduce?: boolean; tall?: boolean } | null = { reduce: false, tall: true },
+) {
   const attributes = new Map<string, string>();
   const classes = new Set<string>();
   const documentElement = {
@@ -30,10 +35,21 @@ function run(userAgent: string, stored: string | null, storageThrows = false) {
       return key === THEME_KEY ? stored : null;
     },
   };
-  new Function("document", "navigator", "localStorage", HEAD_SCRIPT)(
+  // null: a browser without matchMedia.
+  const matchMedia = media
+    ? (query: string) => ({
+        matches:
+          query === MOTION_MEDIA.reduce
+            ? !!media.reduce
+            : query === MOTION_MEDIA.tall && !!media.tall,
+      })
+    : undefined;
+  new Function("document", "navigator", "localStorage", "window", "matchMedia", HEAD_SCRIPT)(
     { documentElement },
     { userAgent },
     localStorage,
+    { matchMedia },
+    matchMedia,
   );
   return { attributes, classes };
 }
@@ -69,6 +85,17 @@ describe("the head script", () => {
     const { attributes } = run(UA.android, null, true);
     expect(attributes.get("data-platform")).toBe("android");
     expect(attributes.has("data-theme")).toBe(false);
+  });
+
+  it("marks motion only when it may run: motion allowed and a window at least 560 tall", () => {
+    expect(run(UA.windows, null).classes.has("motion")).toBe(true);
+    expect(run(UA.windows, null, false, { reduce: true, tall: true }).classes.has("motion")).toBe(
+      false,
+    );
+    expect(run(UA.windows, null, false, { reduce: false, tall: false }).classes.has("motion")).toBe(
+      false,
+    );
+    expect(run(UA.windows, null, false, null).classes.has("motion")).toBe(false);
   });
 
   it("never closes its own <script> tag", () => {

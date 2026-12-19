@@ -57,7 +57,14 @@
   --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --press-icon: 0.94; --press-button: 0.96; --press-card: 0.98;
-  --distance: 24px; --stagger: 30ms;
+  --distance: 24px; --stagger: 30ms; --stagger-max: 6;
+
+  /* Home's scroll story (plan §8, "Motion"). src/motion.ts reads these for anime.js. */
+  --scroll-sync: 0.25;                     /* onScroll's smoothing: trails the scroll, then settles */
+  --handoff-rise: 48px; --handoff-scale: 0.65;
+  --tour-scale: 0.96;                      /* a shot waiting below, or leaving */
+  --tour-line: 72%; --tour-line-wide: 50%; /* the reading line, from the top of the window */
+  --tour-step: 55vh; --tour-step-wide: 70vh; --tour-tail: 30vh;
 }
 
 @media (min-width: 600px) {

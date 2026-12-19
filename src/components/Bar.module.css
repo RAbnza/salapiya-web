@@ -30,6 +30,17 @@
     width: auto;
     height: var(--logo-bar);
   }
+  /* Home's logo hand-off on a phone or tablet: this logo waits while the big one is in view,
+     and src/routes/home-motion.ts fades it in with the scroll. Focus always shows it. */
+  @media (width < 1000px) {
+    :global(:root.motion) .logo[data-handoff-bar] img {
+      opacity: 0;
+    }
+  }
+  .logo[data-handoff-bar]:focus-visible img {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 
   .link {
     display: flex;

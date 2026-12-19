@@ -1,7 +1,9 @@
 // The one inline script, first in every page's <head>, so nothing flashes before it runs:
 // - marks the page as having JavaScript (`js` on <html>), which shows the theme switch;
 // - puts back the Light or Dark choice from localStorage (plan §12, decision 6);
-// - guesses the platform for the main download button (plan §5).
+// - guesses the platform for the main download button (plan §5);
+// - adds `motion` to <html> when Home's scroll story may run (plan §8, "Motion"), so Home is
+//   laid out for it from the first paint. src/motion.ts keeps it right after that.
 //
 // Without JavaScript none of this happens: the theme follows the system and every file shows.
 // scripts/csp.mjs allows this script by its hash, so its text must stay a fixed string.
@@ -9,6 +11,19 @@
 export const THEME_KEY = "salapiya-theme";
 
 export type Platform = "windows" | "android" | "apple" | "other";
+
+/** On <html> while motion may run. Without it (no JavaScript, reduced motion) Home is stacked. */
+export const MOTION_CLASS = "motion";
+
+/** Under this height (a short window, or large text) Home stays stacked too. */
+export const MOTION_MIN_HEIGHT = 560;
+
+/** The media queries motion depends on: it runs only when `tall` matches and `reduce` doesn't. */
+export const MOTION_MEDIA = {
+  reduce: "(prefers-reduced-motion: reduce)",
+  tall: `(min-height: ${MOTION_MIN_HEIGHT}px)`,
+  wide: "(min-width: 1000px)",
+} as const;
 
 /**
  * The platform from a user-agent string. iPadOS asks for desktop pages as a Mac, so
@@ -36,6 +51,7 @@ export const HEAD_SCRIPT = [
   `if(${PLATFORM_TEST.android}.test(u))p="android";`,
   `else if(${PLATFORM_TEST.apple}.test(u))p="apple";`,
   `else if(${PLATFORM_TEST.windows}.test(u))p="windows";`,
-  'd.setAttribute("data-platform",p)',
+  'd.setAttribute("data-platform",p);',
+  `if(window.matchMedia&&!matchMedia("${MOTION_MEDIA.reduce}").matches&&matchMedia("${MOTION_MEDIA.tall}").matches)d.classList.add("${MOTION_CLASS}")`,
   "})()",
 ].join("");

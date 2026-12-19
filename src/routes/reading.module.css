@@ -1,0 +1,90 @@
+/* What's new, Privacy and the 404: one reading column, at most 760 wide and centred like
+   Download. Tokens only. */
+
+@layer base, ui, components, page;
+
+@layer page {
+  .page {
+    max-width: var(--review-max);
+    margin-inline: auto;
+    padding: var(--space-xxl) var(--page-gutter) 0;
+  }
+  .page h1 {
+    margin: 0 0 var(--space-sm);
+    font: var(--headline-medium);
+  }
+  .lede {
+    max-width: var(--reading-max);
+    margin: 0 0 var(--space-xl);
+    color: var(--secondary);
+  }
+
+  /* Reading text: headings and paragraphs, nothing boxed in. */
+  .prose h2 {
+    margin: var(--space-xxl) 0 var(--space-sm);
+    font: var(--title-large);
+  }
+  .prose h3 {
+    margin: var(--space-xl) 0 var(--space-sm);
+    font: var(--title-medium);
+  }
+  .prose p,
+  .prose ul {
+    max-width: var(--reading-max);
+    margin: 0 0 var(--space-md);
+  }
+  .prose ul {
+    padding-left: var(--space-xl);
+  }
+  .prose li {
+    margin-bottom: var(--space-sm);
+  }
+
+  /* ---------- What's new ---------- */
+  .version {
+    border-top: var(--hairline) solid var(--divider);
+  }
+  .version:last-child {
+    border-bottom: var(--hairline) solid var(--divider);
+  }
+  .version > h2,
+  .version > summary h2 {
+    font-variant-numeric: tabular-nums;
+  }
+  .version > h2 {
+    margin-top: var(--space-xl);
+  }
+  /* An older version in a fold: its heading is the fold's label. */
+  .version > summary h2 {
+    margin: 0;
+    font: var(--title-large);
+  }
+  .version[open] > summary {
+    margin-bottom: var(--space-sm);
+  }
+  .version > :last-child {
+    margin-bottom: var(--space-xl);
+  }
+  .older {
+    margin: var(--space-xl) 0 0;
+    color: var(--secondary);
+  }
+
+  /* ---------- 404 ---------- */
+  .lost {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: var(--space-xxxl);
+    text-align: center;
+  }
+  .lost .lede {
+    margin-bottom: var(--space-xl);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-md);
+  }
+}

@@ -1,5 +1,6 @@
-// Home and Download on the built site (plan §13): without JavaScript, per platform, with axe in
-// light, dark and high contrast, and with nothing fetched from anywhere but the site and GitHub.
+// Every page on the built site (plan §13): without JavaScript, per platform, with axe in light,
+// dark and high contrast, and with nothing fetched from anywhere but the site and GitHub. Then
+// Home's motion: reduced motion and short windows keep the stacked page, still.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -17,7 +18,11 @@ const windows = file(release.pick.windows);
 const android = file(release.pick.android);
 const androidSmall = file(release.pick.androidSmall);
 
-const PAGES = ["/", "/download"];
+/** The pages that link the release's files. */
+const FILE_PAGES = ["/", "/download"];
+/** A path that isn't a page: the server answers 404 with 404.html. */
+const MISSING = "/no-such-page";
+const PAGES = [...FILE_PAGES, "/whats-new", "/privacy", MISSING];
 
 const UA = {
   windows:
@@ -40,7 +45,7 @@ const visibleButton = (page: Page, name: string) =>
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  for (const path of PAGES) {
+  for (const path of FILE_PAGES) {
     test(`${path} still links every file`, async ({ page }) => {
       await page.goto(path);
       for (const f of release.files) {
@@ -61,6 +66,44 @@ test.describe("without JavaScript", () => {
     for (const f of release.files) {
       await expect(page.getByText(f.sha256)).toBeAttached();
     }
+  });
+
+  test("/ is the stacked page: nothing pinned, each part with its own screenshot", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+    await expectStacked(page, "phone");
+  });
+
+  test("/whats-new shows every version's notes, newest first", async ({ page }) => {
+    await page.goto("/whats-new");
+    const headings = page.getByRole("heading", { level: 2 });
+    await expect(headings).toHaveCount(release.history.length);
+    await expect(headings.first()).toHaveText(new RegExp(`^${release.history[0]?.version} · `));
+    await expect(page.getByRole("link", { name: "Older releases on GitHub" })).toBeVisible();
+  });
+
+  test("/privacy shows its five sections", async ({ page }) => {
+    await page.goto("/privacy");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+      "On your device",
+      "If you connect Google",
+      "Backups",
+      "App lock",
+      "This website",
+    ]);
+  });
+
+  test("a missing page answers 404, with the way to Download and Home", async ({ page }) => {
+    const response = await page.goto(MISSING);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page isn't here");
+    await expect(page.getByRole("link", { name: "Download Salapiya" })).toHaveAttribute(
+      "href",
+      "/download",
+    );
+    await expect(page.getByRole("link", { name: "Go to Home" })).toHaveAttribute("href", "/");
   });
 
   test("the phone menu opens without JavaScript", async ({ page }) => {
@@ -214,7 +257,9 @@ test.describe("requests", () => {
           if (!allowed.includes(new URL(url).origin)) elsewhere.push(url);
         });
         page.on("console", (message) => {
-          if (message.type() === "error") problems.push(message.text());
+          // The missing page's own 404 answer is the one error that belongs there.
+          const own = path === MISSING && message.location().url.endsWith(MISSING);
+          if (message.type() === "error" && !own) problems.push(message.text());
         });
         page.on("pageerror", (error) => problems.push(error.message));
 
@@ -255,5 +300,108 @@ test.describe("requests", () => {
     expect(shots.length).toBeGreaterThan(0);
     expect(shots.filter((url) => url.includes("-light-"))).toEqual([]);
     expect(images.some((url) => url.includes("_on_light"))).toBe(false);
+  });
+});
+
+/** Home as the stacked page: no `motion` class, no pinned column, each part's own screenshot. */
+async function expectStacked(page: Page, size: "phone" | "wide") {
+  await expect(page.locator("html")).not.toHaveClass(/(^|\s)motion(\s|$)/);
+  await expect(page.locator("[data-layers]").first()).toBeHidden();
+  const own = page.locator("[data-tour-anchor=part] img:visible");
+  await expect(own).toHaveCount(4);
+  if (size === "phone") await expect(page.locator("[data-handoff] img:visible")).toHaveCount(1);
+}
+
+/** Walks to the end of the page and back, the way a reader would. */
+async function scrollThrough(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 3) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+    window.scrollTo(0, 0);
+  });
+}
+
+/** Elements anything has moved or faded: an inline transform or opacity. */
+const moved = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("[style]")]
+      .filter((el) => el.style.transform || el.style.opacity)
+      .map((el) => el.outerHTML.slice(0, 80)),
+  );
+
+test.describe("Home's motion", () => {
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    for (const [size, viewport] of [
+      ["phone", PHONE],
+      ["wide", WIDE],
+    ] as const) {
+      test(`Home stays stacked and still (${size})`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto("/", { waitUntil: "networkidle" });
+        await scrollThrough(page);
+        await page.waitForTimeout(500);
+        await expectStacked(page, size);
+        expect(await moved(page)).toEqual([]);
+        // The bar's logo is there from the start.
+        await expect(page.locator("header img:visible")).toHaveCSS("opacity", "1");
+      });
+    }
+  });
+
+  test("a window under 560 tall keeps the stacked page too", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 500 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await scrollThrough(page);
+    await page.waitForTimeout(500);
+    await expectStacked(page, "wide");
+    expect(await moved(page)).toEqual([]);
+  });
+
+  test("otherwise the tour is pinned and its shot follows the part being read", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveClass(/(^|\s)motion(\s|$)/);
+    const layers = page.locator('[data-layers="phone"] > *');
+    await expect(layers.first()).toBeVisible();
+    await expect(page.locator("[data-tour-anchor=part] img:visible")).toHaveCount(0);
+    // The bar's logo waits for the hand-off.
+    await expect(page.locator("header img:visible")).toHaveCSS("opacity", "0");
+
+    const opacity = (i: number) => layers.nth(i).evaluate((el) => getComputedStyle(el).opacity);
+    // Debts on the reading line: its shot is the one showing.
+    await page
+      .locator("[data-tour-anchor=part]")
+      .nth(1)
+      .evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        window.scrollTo(0, window.scrollY + box.top + box.height / 2 - window.innerHeight * 0.72);
+      });
+    await expect.poll(() => opacity(1), { timeout: 5000 }).toBe("1");
+    expect(await opacity(0)).toBe("0");
+    await expect(page.locator("header img:visible")).toHaveCSS("opacity", "1");
+
+    // Scrolling back reverses it.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => opacity(0), { timeout: 5000 }).toBe("1");
+  });
+
+  test("the sections under it arrive once and stay", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/", { waitUntil: "networkidle" });
+    await scrollThrough(page);
+    await page.waitForTimeout(2000);
+    const unsettled = await page.evaluate(
+      () =>
+        [...document.querySelectorAll<HTMLElement>("[data-arrive]")]
+          .filter((el) => el.getClientRects().length > 0)
+          .filter((el) => getComputedStyle(el).opacity !== "1").length,
+    );
+    expect(unsettled).toBe(0);
   });
 });
