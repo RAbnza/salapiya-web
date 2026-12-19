@@ -166,7 +166,7 @@ Stage 4 added `animejs` 4.5.0, the last 4.x (22 June 2026). anime.js 5 is out (5
   - `cleanUrls`, the 404 page, long caching for hashed assets, short caching for HTML;
   - headers: `Referrer-Policy: strict-origin-when-cross-origin`; `X-Content-Type-Options: nosniff`; a `Permissions-Policy` that turns off camera, microphone and location; and a Content-Security-Policy header with the parts a `<meta>` tag can't carry: `frame-ancestors 'none'; object-src 'none'; base-uri 'self'`.
 - **The Content-Security-Policy itself** is in each page, as a `<meta>` tag. React Router writes five inline scripts into every prerendered page (scroll restoration, its context, the module imports, the data stream), and their text changes with each build, so a fixed header can't list their hashes. The site adds one of its own, first in `<head>` (`src/head-script.ts`): it puts back the Light or Dark choice and marks the platform before the page paints. `scripts/csp.mjs` runs after the build, hashes each page's inline scripts and writes the policy first in its `<head>`: `default-src 'none'`, scripts from the site plus those hashes (never `unsafe-inline`), styles, images and fonts from the site, and `connect-src 'self' https://api.github.com`. GitHub's download hosts aren't in it: the release files are only linked, never fetched ([section 4](#4-staying-current-like-the-apps-updater)). Checked in stage 2: the built page hydrates in Edge with no violation, and Geist loads.
-- **Address:** `salapiya.vercel.app` to start. On 19 December 2026 it answered `DEPLOYMENT_NOT_FOUND`, so no deployment holds it; a project named `salapiya` should get it. A custom domain can come later ([section 12](#12-decisions-to-make)). Vercel adds HTTPS either way.
+- **Address:** `salapiya.vercel.app`, the project `salapiya`, live since 20 December 2026. A custom domain can come later ([section 12](#12-decisions-to-make)). Vercel adds HTTPS either way.
 - **Node and pnpm on Vercel:** Vercel takes Node's major version from `engines` (24.x). For pnpm 12.9.1 from `packageManager`, the project sets `ENABLE_EXPERIMENTAL_COREPACK=1`.
 - **Off:** Vercel Web Analytics and Speed Insights.
 
@@ -491,7 +491,7 @@ Small, and each goes through salapiya-app's own review:
 2. **The invite page's "Get Salapiya" links** point to the website's `/download`. Android's `intent:` fallback stays on `releases/latest`, which works even if the site is down.
 3. **The README** links to the website above the screenshots.
 4. **OPERATIONS_AND_RELEASE** gets a "The website" section: what rebuilds it, what it refuses, and how to rebuild by hand. The release steps gain one check after publishing: `/download` shows the new version, and its hashes match `SHA256SUMS.txt`.
-5. **A release's notes** can point to `/download` for install help, in "Good to know".
+5. **A release's GitHub text** ends with "Install help: https://salapiya.vercel.app/download". Not the notes file: those are plain text the app shows as it is, with no links.
 
 ## 11. Stages
 
@@ -507,6 +507,7 @@ Separate from the app, so it can ship between app releases. Before the app's 1.0
 4. **What's new, Privacy, the 404, and motion** (anime.js, reduced motion).
 5. **Staying current:** layer 3 in the browser, the Deploy Hook, and the salapiya-app workflow (section 10, item 1).
 6. **Launch:** production on Vercel, the manual checks in [section 13](#13-checks), then salapiya-app's items 2 to 5.
+7. **The other pages in Home's look:** Download, What's new and Privacy restyled to match Home's redesign, with my picks first, and a few minor fixes.
 
 ## 12. Decisions to make
 
@@ -674,3 +675,6 @@ Download Salapiya · Version 0.9.0 · Published 15 Dec 2026 · ✓ Signature che
 | 20 Dec 2026 | The logo back in the first view, but small: the mark alone at 64 px above the pill. The stacked logo carries the tagline, which is unreadable at that size, and the name is already in the heading. |
 | 20 Dec 2026 | Stage 5, staying current. Layer 3's notice sits **by the download button** (Home's first view and closing section, and Download), in the information notice style, rather than a band under the bar or a floating card: it's where people look before downloading. A visit asks GitHub once; a tab left open asks again after an hour with the ETag. |
 | 20 Dec 2026 | The Deploy Hook workflow for salapiya-app is written out in section 10 with its four setup steps. It isn't added to salapiya-app from here; it waits for the Vercel project. |
+| 20 Dec 2026 | Live: main pushed to `RAbnza/salapiya-web`, the Vercel project `salapiya` deployed to production at `salapiya.vercel.app` (pages 200, the 404 answers 404, headers and the CSP in place, 0.9.0's three files linked). The Deploy Hook `salapiya-app release` is in salapiya-app as `VERCEL_DEPLOY_HOOK_URL`, the workflow is merged there, and its first run by hand was green. |
+| 20 Dec 2026 | Stage 6 checks from here on the live site: every page and the 404 answer as they should, with no console errors or CSP blocks, and only the site and GitHub's API are asked. The three 0.9.0 files linked from the live Download page match `SHA256SUMS.txt` and the page's fingerprints. |
+| 20 Dec 2026 | Section 10's item 5 moves from the notes file to the GitHub release's text, because the notes are plain text with no links. Restyling Download, What's new and Privacy to Home's look, with some minor fixes, is its own stage after launch. |
