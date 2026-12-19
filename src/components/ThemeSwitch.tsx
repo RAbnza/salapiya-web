@@ -64,7 +64,8 @@ export function ThemeSwitch() {
       aria-label={`Theme: ${LABEL[theme]}. Change theme`}
       onClick={() => setTheme(next)}
     >
-      <Icon name="contrast" />
+      {/* What the page follows now: the device (a laptop), Light (a sun) or Dark (a moon). */}
+      <Icon name={theme} />
       <span>{LABEL[theme]}</span>
     </button>
   );

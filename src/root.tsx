@@ -4,6 +4,7 @@ import type { Route } from "./+types/root";
 import geistUrl from "./assets/fonts/Geist-Variable.woff2?url";
 import { Bar, NAV } from "./components/Bar";
 import { Footer, SkipLink } from "./components/Footer";
+import { Opening } from "./components/Opening";
 import { HEAD_SCRIPT } from "./head-script";
 import baseHref from "./styles/base.css?url";
 import fontsHref from "./styles/fonts.css?url";
@@ -63,6 +64,7 @@ export default function App() {
 
   return (
     <>
+      <Opening />
       <SkipLink />
       <Bar />
       <main id="main">

@@ -70,6 +70,17 @@ describe("the motion values", () => {
     expect(() => toEase("ease-in-out")).toThrow(/cubic-bezier/);
   });
 
+  it("read a time in milliseconds even when the browser gives it in seconds", () => {
+    // Chrome hands "360ms" back as "0.36s"; read as a bare number it was a thousand times short.
+    const css = getComputedStyle(document.documentElement);
+    vi.spyOn(window, "getComputedStyle").mockReturnValueOnce({
+      getPropertyValue: (name: string) =>
+        ({ "--long": "0.36s", "--moment": "1.2s", "--stagger": "0.03s" })[name] ??
+        css.getPropertyValue(name),
+    } as unknown as CSSStyleDeclaration);
+    expect(readMotionValues()).toMatchObject({ long: 360, moment: 1200, stagger: 30 });
+  });
+
   it("refuse a token that's missing", () => {
     const element = document.createElement("div");
     element.style.setProperty("--long", "");

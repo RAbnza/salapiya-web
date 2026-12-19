@@ -3,10 +3,12 @@
 import accountBalanceWallet from "@material-symbols/svg-400/outlined/account_balance_wallet.svg?raw";
 import checkCircle from "@material-symbols/svg-400/outlined/check_circle.svg?raw";
 import chevronRight from "@material-symbols/svg-400/outlined/chevron_right.svg?raw";
-import contrast from "@material-symbols/svg-400/outlined/contrast.svg?raw";
+import computer from "@material-symbols/svg-400/outlined/computer.svg?raw";
+import darkMode from "@material-symbols/svg-400/outlined/dark_mode.svg?raw";
 import download from "@material-symbols/svg-400/outlined/download.svg?raw";
 import group from "@material-symbols/svg-400/outlined/group.svg?raw";
 import info from "@material-symbols/svg-400/outlined/info.svg?raw";
+import lightMode from "@material-symbols/svg-400/outlined/light_mode.svg?raw";
 import expand from "@material-symbols/svg-400/outlined/keyboard_arrow_down.svg?raw";
 import lock from "@material-symbols/svg-400/outlined/lock.svg?raw";
 import menu from "@material-symbols/svg-400/outlined/menu.svg?raw";
@@ -23,7 +25,9 @@ const PATHS = {
   wallet: path(accountBalanceWallet),
   check: path(checkCircle),
   chevron: path(chevronRight),
-  contrast: path(contrast),
+  system: path(computer),
+  light: path(lightMode),
+  dark: path(darkMode),
   download: path(download),
   group: path(group),
   info: path(info),

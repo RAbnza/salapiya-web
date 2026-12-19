@@ -73,6 +73,8 @@ async function githubAnswers(page: Page, answer: "same" | "newer" | "rate limite
 
 test.beforeEach(async ({ page }) => {
   await githubAnswers(page, "same");
+  // The opening plays once per visit; every test but its own starts as if it had played.
+  await page.addInitScript(() => sessionStorage.setItem("salapiya.opening", "seen"));
 });
 
 /** The visible links to `url` on the page. */
@@ -657,4 +659,83 @@ test.describe("a release newer than the page (layer 3)", () => {
       });
     }
   }
+});
+
+test.describe("the opening", () => {
+  const isOpening = (page: Page) =>
+    page.evaluate(() => document.documentElement.classList.contains("opening"));
+
+  test("plays on a visit's first page, then not on a reload, a page change or the logo", async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({ viewport: WIDE });
+    await githubAnswers(page, "same");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    expect(await isOpening(page)).toBe(true);
+    await expect(page.locator("[data-opening]")).toBeVisible();
+    // It plays and goes by itself.
+    await expect.poll(() => isOpening(page), { timeout: 5000 }).toBe(false);
+    await expect(page.locator("[data-opening]")).toBeHidden();
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    expect(await isOpening(page)).toBe(false);
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Download" })
+      .click();
+    await page.getByRole("link", { name: "Salapiya, home" }).first().click();
+    await expect(page).toHaveURL(/\/$/);
+    expect(await isOpening(page)).toBe(false);
+    await page.close();
+  });
+
+  test("never holds a click: one during it goes straight to the page", async ({ browser }) => {
+    const page = await browser.newPage({ viewport: WIDE });
+    await githubAnswers(page, "same");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    // Once it has started moving, click a link in the bar under it.
+    await expect
+      .poll(() =>
+        page.locator("[data-opening-logo]").evaluate((el) => getComputedStyle(el).opacity),
+      )
+      .not.toBe("0");
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Privacy" })
+      .click();
+    await expect(page).toHaveURL(/\/privacy$/);
+    expect(await isOpening(page)).toBe(false);
+    await page.close();
+  });
+
+  test("never shows with reduced motion or without JavaScript", async ({ browser }) => {
+    const reduced = await browser.newPage({ reducedMotion: "reduce" });
+    await reduced.goto("/", { waitUntil: "domcontentloaded" });
+    expect(await isOpening(reduced)).toBe(false);
+    await expect(reduced.locator("[data-opening]")).toBeHidden();
+    await reduced.close();
+
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const plain = await context.newPage();
+    await plain.goto("/");
+    await expect(plain.locator("[data-opening]")).toBeHidden();
+    await context.close();
+  });
+});
+
+test.describe("the theme switch", () => {
+  test("shows what it follows: a laptop for System, a sun for Light, a moon for Dark", async ({
+    page,
+  }) => {
+    await page.goto("/download");
+    const button = page.getByRole("button", { name: /^Theme:/ });
+    const icon = () => button.locator("svg path").getAttribute("d");
+    const seen: (string | null)[] = [];
+    for (const name of ["System", "Light", "Dark"]) {
+      await expect(button).toHaveAccessibleName(`Theme: ${name}. Change theme`);
+      seen.push(await icon());
+      await button.click();
+    }
+    expect(new Set(seen).size).toBe(3);
+  });
 });

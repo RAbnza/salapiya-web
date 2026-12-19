@@ -45,7 +45,7 @@
   /* Widths */
   --content-max: 1280px; --reading-max: 640px; --review-max: 760px;
   --bar-height: 64px;
-  --logo-bar: 36px; --logo-hero: 64px; --icon: 24px; --icon-in-button: 20px;
+  --logo-bar: 36px; --logo-hero: 64px; --logo-opening: 168px; --icon: 24px; --icon-in-button: 20px;
   --logo-footer: 176px;
   --hairline: 1px; --focus-width: 2px; --focus-offset: 2px;
   --shot-phone-h: min(46vh, 26rem); --shot-desktop-w: 100%;
@@ -67,6 +67,7 @@
   --scroll-sync: 0.12;                     /* onScroll's smoothing: glides after the scroll, then settles */
   --story-length: 6.4;                     /* the story's height, in stages (it holds for 5.4) */
   --scene-scale: 0.9;                      /* a piece waiting to come in, or going out */
+  --opening-failsafe: 4s;                  /* the opening screen goes, even if its script never ran */
 }
 
 @media (min-width: 600px) {

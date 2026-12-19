@@ -1,0 +1,50 @@
+@layer base, ui, components, page;
+
+@layer components {
+  .screen {
+    display: none;
+  }
+  /* Only while <html> has `opening` (see Opening.tsx). It lets every click through to the page. */
+  :global(:root.opening) .screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xl);
+    background: var(--canvas);
+    pointer-events: none;
+    animation: opening-failsafe 0s linear var(--opening-failsafe) forwards;
+  }
+  /* Before the script takes them, the logo and the bar wait unseen, as the opening starts. */
+  .logo,
+  .track {
+    opacity: 0;
+  }
+  .logo img {
+    width: var(--logo-opening);
+    height: auto;
+  }
+  .track {
+    display: block;
+    overflow: hidden;
+    width: calc(var(--logo-opening) * 0.6);
+    height: var(--space-xs);
+    border-radius: var(--radius-pill);
+    background: var(--divider);
+  }
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  @keyframes opening-failsafe {
+    to {
+      visibility: hidden;
+    }
+  }
+}

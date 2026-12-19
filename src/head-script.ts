@@ -3,7 +3,9 @@
 // - puts back the Light or Dark choice from localStorage (plan §12, decision 6);
 // - guesses the platform for the main download button (plan §5);
 // - adds `motion` to <html> when Home's scroll story may run (plan §8, "Motion"), so Home is
-//   laid out for it from the first paint. src/motion.ts keeps it right after that.
+//   laid out for it from the first paint. src/motion.ts keeps it right after that;
+// - with motion, adds `opening` on a visit's first page, so the opening screen (src/components/
+//   Opening.tsx) covers the page from the first paint. sessionStorage says it has been seen.
 //
 // Without JavaScript none of this happens: the theme follows the system and every file shows.
 // scripts/csp.mjs allows this script by its hash, so its text must stay a fixed string.
@@ -14,6 +16,11 @@ export type Platform = "windows" | "android" | "apple" | "other";
 
 /** On <html> while motion may run. Without it (no JavaScript, reduced motion) Home is stacked. */
 export const MOTION_CLASS = "motion";
+
+/** On <html> while the opening plays: a visit's first page, with motion. */
+export const OPENING_CLASS = "opening";
+/** sessionStorage: set once the opening has played, so it plays once per visit. */
+export const OPENING_KEY = "salapiya.opening";
 
 /** Under this height (a short window, or large text) Home stays stacked too. */
 export const MOTION_MIN_HEIGHT = 560;
@@ -52,6 +59,7 @@ export const HEAD_SCRIPT = [
   `else if(${PLATFORM_TEST.apple}.test(u))p="apple";`,
   `else if(${PLATFORM_TEST.windows}.test(u))p="windows";`,
   'd.setAttribute("data-platform",p);',
-  `if(window.matchMedia&&!matchMedia("${MOTION_MEDIA.reduce}").matches&&matchMedia("${MOTION_MEDIA.tall}").matches)d.classList.add("${MOTION_CLASS}")`,
+  `if(window.matchMedia&&!matchMedia("${MOTION_MEDIA.reduce}").matches&&matchMedia("${MOTION_MEDIA.tall}").matches){d.classList.add("${MOTION_CLASS}");`,
+  `try{if(!sessionStorage.getItem("${OPENING_KEY}"))d.classList.add("${OPENING_CLASS}")}catch(e){}}`,
   "})()",
 ].join("");

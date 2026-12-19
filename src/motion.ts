@@ -69,11 +69,17 @@ export function readMotionValues(element: Element = document.documentElement): M
     if (Number.isNaN(value)) throw new Error(`${name} in tokens.css isn't a number`);
     return value;
   };
+  // A time, in milliseconds. Browsers may hand a "360ms" token back as "0.36s".
+  const ms = (name: string) => {
+    const value = raw(name);
+    const n = num(name);
+    return /\ds$/.test(value) && !value.endsWith("ms") ? n * 1000 : n;
+  };
   return {
-    long: num("--long"),
-    moment: num("--moment"),
+    long: ms("--long"),
+    moment: ms("--moment"),
     distance: num("--distance"),
-    stagger: num("--stagger"),
+    stagger: ms("--stagger"),
     staggerMax: num("--stagger-max"),
     sync: num("--scroll-sync"),
     storyLength: num("--story-length"),
@@ -127,6 +133,47 @@ export interface Motion {
   ): () => void;
   /** Puts elements in a frame at once, before a timeline takes them. Returns its undo. */
   set(targets: Targets, frame: Frame): () => void;
+  /**
+   * A timeline that plays once, by the clock (`at` and `duration` in milliseconds). `done`
+   * settles when it ends; `finish` jumps to its end at once; `revert` takes it all back.
+   */
+  play(steps: Step[]): Played;
+}
+
+export interface Played {
+  done: Promise<void>;
+  finish(): void;
+  revert(): void;
+}
+
+/**
+ * anime.js only puts an element in its starting frame once the playhead reaches its step, so
+ * until then it would show as it's laid out and jump back when its turn came. Each element
+ * starts in the `from` of its first step instead. Returns the undo.
+ */
+function startFrames(steps: Step[]) {
+  const first = new Map<HTMLElement, Step>();
+  for (const step of steps) {
+    const targets = Array.isArray(step.targets) ? step.targets : [step.targets];
+    for (const el of targets as HTMLElement[]) {
+      const seen = first.get(el);
+      if (!seen || step.at < seen.at) first.set(el, step);
+    }
+  }
+  const starts = [...first].map(([el, step]) => utils.set(el, { ...step.from }));
+  return () => {
+    for (const start of starts.reverse()) start.revert();
+  };
+}
+
+function addSteps(timeline: ReturnType<typeof createTimeline>, steps: Step[]) {
+  for (const step of steps) {
+    timeline.add(
+      step.targets as HTMLElement[],
+      { ...tween(step.from, step.to), duration: step.duration, ease: step.ease ?? linear },
+      step.at,
+    );
+  }
 }
 
 function motionFor(wide: boolean): Motion {
@@ -135,33 +182,33 @@ function motionFor(wide: boolean): Motion {
     values,
     wide,
     scrub(target, enter, leave, length, steps) {
-      // anime.js only puts an element in its starting frame once the playhead reaches its step,
-      // so until then it would show as it's laid out and jump back when its turn came. Each
-      // element starts in the `from` of its first step instead.
-      const first = new Map<HTMLElement, Step>();
-      for (const step of steps) {
-        const targets = Array.isArray(step.targets) ? step.targets : [step.targets];
-        for (const el of targets as HTMLElement[]) {
-          const seen = first.get(el);
-          if (!seen || step.at < seen.at) first.set(el, step);
-        }
-      }
-      const starts = [...first].map(([el, step]) => utils.set(el, { ...step.from }));
+      const unstart = startFrames(steps);
       const observer = onScroll({ target, enter, leave, sync: values.sync });
       const timeline = createTimeline({ autoplay: observer, defaults: { ease: linear } });
-      for (const step of steps) {
-        timeline.add(
-          step.targets as HTMLElement[],
-          { ...tween(step.from, step.to), duration: step.duration, ease: step.ease ?? linear },
-          step.at,
-        );
-      }
+      addSteps(timeline, steps);
       // The timeline spans the whole scroll range, so its progress is the scroll's.
       timeline.add({ duration: 1 }, Math.max(length - 1, 0));
       return () => {
         timeline.revert();
         observer.revert();
-        for (const start of starts.reverse()) start.revert();
+        unstart();
+      };
+    },
+    play(steps) {
+      const unstart = startFrames(steps);
+      let ended: () => void = () => undefined;
+      const done = new Promise<void>((resolve) => {
+        ended = resolve;
+      });
+      const timeline = createTimeline({ defaults: { ease: linear }, onComplete: () => ended() });
+      addSteps(timeline, steps);
+      return {
+        done,
+        finish: () => timeline.complete(),
+        revert: () => {
+          timeline.revert();
+          unstart();
+        },
       };
     },
     set(targets, frame) {

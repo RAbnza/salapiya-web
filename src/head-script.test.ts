@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectPlatform, HEAD_SCRIPT, MOTION_MEDIA, THEME_KEY } from "./head-script";
+import { detectPlatform, HEAD_SCRIPT, MOTION_MEDIA, OPENING_KEY, THEME_KEY } from "./head-script";
 
 const UA = {
   windows:
@@ -22,6 +22,7 @@ function run(
   stored: string | null,
   storageThrows = false,
   media: { reduce?: boolean; tall?: boolean } | null = { reduce: false, tall: true },
+  openingSeen = false,
 ) {
   const attributes = new Map<string, string>();
   const classes = new Set<string>();
@@ -44,13 +45,21 @@ function run(
             : query === MOTION_MEDIA.tall && !!media.tall,
       })
     : undefined;
-  new Function("document", "navigator", "localStorage", "window", "matchMedia", HEAD_SCRIPT)(
-    { documentElement },
-    { userAgent },
-    localStorage,
-    { matchMedia },
-    matchMedia,
-  );
+  const sessionStorage = {
+    getItem: (key: string) => {
+      if (storageThrows) throw new Error("storage is off");
+      return key === OPENING_KEY && openingSeen ? "seen" : null;
+    },
+  };
+  new Function(
+    "document",
+    "navigator",
+    "localStorage",
+    "sessionStorage",
+    "window",
+    "matchMedia",
+    HEAD_SCRIPT,
+  )({ documentElement }, { userAgent }, localStorage, sessionStorage, { matchMedia }, matchMedia);
   return { attributes, classes };
 }
 
@@ -96,6 +105,20 @@ describe("the head script", () => {
       false,
     );
     expect(run(UA.windows, null, false, null).classes.has("motion")).toBe(false);
+  });
+
+  it("marks the opening on a visit's first page only, and only with motion", () => {
+    expect(run(UA.windows, null).classes.has("opening")).toBe(true);
+    expect(run(UA.windows, null, false, undefined, true).classes.has("opening")).toBe(false);
+    expect(run(UA.windows, null, false, { reduce: true, tall: true }).classes.has("opening")).toBe(
+      false,
+    );
+    expect(
+      run(UA.windows, null, false, { reduce: false, tall: false }).classes.has("opening"),
+    ).toBe(false);
+    // Storage off: no opening, but motion still runs.
+    const off = run(UA.windows, null, true);
+    expect([off.classes.has("opening"), off.classes.has("motion")]).toEqual([false, true]);
   });
 
   it("never closes its own <script> tag", () => {
