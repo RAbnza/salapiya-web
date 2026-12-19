@@ -3,6 +3,7 @@
 // file is linked in the prerendered page. The head script marks the platform; base.css then
 // shows only that platform's card. Without JavaScript there's one card per platform.
 import { Icon } from "../components/Icon";
+import { NewerNotice } from "../components/NewerNotice";
 import ui from "../components/ui.module.css";
 import { downloadLabel, fileText, picks, sortedFiles } from "../downloads";
 import { formatDate, formatSize } from "../format";
@@ -103,6 +104,8 @@ export default function Download() {
           </p>
         </section>
       </div>
+
+      <NewerNotice builtTag={release.tag} className={styles.newer} />
 
       <h2>Other downloads</h2>
       <ul className={`${ui.card} ${styles.rows}`}>

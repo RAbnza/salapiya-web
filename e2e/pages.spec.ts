@@ -39,6 +39,42 @@ const UA = {
 const PHONE = { width: 390, height: 844 };
 const WIDE = { width: 1366, height: 900 };
 
+// Layer 3 asks GitHub for the latest release. Tests never reach the real GitHub: every page
+// gets GitHub's saved 0.9.0 answer, retagged as the release the site was built from, unless a
+// test answers otherwise.
+const LATEST_URL = "https://api.github.com/repos/RAbnza/salapiya-app/releases/latest";
+const saved090 = JSON.parse(
+  readFileSync(new URL("../scripts/fixtures/0.9.0/latest.json", import.meta.url), "utf8"),
+) as Record<string, unknown>;
+const answerFor = (tag: string) => ({
+  ...saved090,
+  tag_name: tag,
+  html_url: `https://github.com/RAbnza/salapiya-app/releases/tag/${tag}`,
+});
+const [major, minor, patch] = release.version.split(".").map(Number) as [number, number, number];
+const NEWER = `${major}.${minor}.${patch + 1}`;
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Expose-Headers": "ETag" };
+
+async function githubAnswers(page: Page, answer: "same" | "newer" | "rate limited" | "offline") {
+  await page.unroute(LATEST_URL);
+  await page.route(LATEST_URL, (route) => {
+    if (answer === "offline") return route.abort("internetdisconnected");
+    if (answer === "rate limited") {
+      return route.fulfill({
+        status: 403,
+        headers: CORS,
+        json: { message: "API rate limit exceeded" },
+      });
+    }
+    const tag = answer === "newer" ? `salapiya-v${NEWER}` : release.tag;
+    return route.fulfill({ headers: { ...CORS, ETag: 'W/"test"' }, json: answerFor(tag) });
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  await githubAnswers(page, "same");
+});
+
 /** The visible links to `url` on the page. */
 const visibleLinks = (page: Page, url: string) => page.locator(`a[href="${url}"]:visible`);
 const visibleButton = (page: Page, name: string) =>
@@ -533,4 +569,92 @@ test.describe("turning the page", () => {
     await expect(page.locator("html")).toHaveAttribute("data-turn", "back");
     expect(await page.evaluate(() => (window as unknown as { turns: number }).turns)).toBe(2);
   });
+});
+
+test.describe("a release newer than the page (layer 3)", () => {
+  const notice = (page: Page) =>
+    page.getByText(`Salapiya ${NEWER} is out.`).locator("visible=true");
+
+  test("the same release as the page: nothing shows, and a visit asks GitHub once", async ({
+    page,
+  }) => {
+    const asked: string[] = [];
+    page.on("request", (request) => {
+      if (request.url() === LATEST_URL) asked.push(request.method());
+    });
+    await page.setViewportSize(WIDE);
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.getByRole("link", { name: "Download", exact: true }).first().click();
+    await expect(page).toHaveURL(/\/download$/);
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.getByText(/ is out\./)).toHaveCount(0);
+    expect(asked.filter((method) => method === "GET")).toHaveLength(1);
+  });
+
+  for (const viewport of [PHONE, WIDE]) {
+    test(`a newer one, at ${viewport.width} px: the notice by the button, the links unchanged`, async ({
+      page,
+    }) => {
+      await githubAnswers(page, "newer");
+      await page.setViewportSize(viewport);
+      await page.goto("/", { waitUntil: "networkidle" });
+      // Home has two download spots, the first view and the closing section: both say it.
+      await expect(notice(page)).toHaveCount(2);
+      const link = page
+        .getByRole("link", { name: `Get ${NEWER} on GitHub` })
+        .locator("visible=true");
+      await expect(link.first()).toHaveAttribute(
+        "href",
+        `https://github.com/RAbnza/salapiya-app/releases/tag/salapiya-v${NEWER}`,
+      );
+      // Home's main button still offers the built, checked file.
+      await expect(visibleLinks(page, windows.url).first()).toBeVisible();
+
+      await page.goto("/download", { waitUntil: "networkidle" });
+      await expect(notice(page)).toHaveCount(1);
+      await expect(visibleLinks(page, windows.url)).toHaveCount(1);
+    });
+  }
+
+  for (const answer of ["offline", "rate limited"] as const) {
+    test(`GitHub ${answer}: nothing shows`, async ({ page }) => {
+      await githubAnswers(page, answer);
+      await page.goto("/download", { waitUntil: "networkidle" });
+      await expect(page.getByText(/ is out\./)).toHaveCount(0);
+      await expect(visibleLinks(page, windows.url)).toHaveCount(1);
+    });
+  }
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+    test("nothing asks GitHub", async ({ page }) => {
+      let asked = 0;
+      page.on("request", (request) => {
+        if (request.url() === LATEST_URL) asked++;
+      });
+      await page.goto("/", { waitUntil: "networkidle" });
+      await page.goto("/download", { waitUntil: "networkidle" });
+      expect(asked).toBe(0);
+    });
+  });
+
+  const modes = [
+    { name: "light", colorScheme: "light", contrast: "no-preference" },
+    { name: "dark", colorScheme: "dark", contrast: "no-preference" },
+    { name: "light, high contrast", colorScheme: "light", contrast: "more" },
+    { name: "dark, high contrast", colorScheme: "dark", contrast: "more" },
+  ] as const;
+  for (const path of FILE_PAGES) {
+    for (const mode of modes) {
+      test(`axe with the notice: ${path}, ${mode.name}`, async ({ page }) => {
+        await githubAnswers(page, "newer");
+        await page.setViewportSize(PHONE);
+        await page.emulateMedia({ colorScheme: mode.colorScheme, contrast: mode.contrast });
+        await page.goto(path, { waitUntil: "networkidle" });
+        await expect(notice(page)).toHaveCount(path === "/" ? 2 : 1);
+        const results = await new AxeBuilder({ page }).analyze();
+        expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+      });
+    }
+  }
 });

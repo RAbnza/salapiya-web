@@ -8,6 +8,7 @@ import { formatSize } from "../format";
 import type { Release } from "../release";
 import styles from "./GetSalapiya.module.css";
 import { Icon } from "./Icon";
+import { NewerNotice } from "./NewerNotice";
 import ui from "./ui.module.css";
 
 export function GetSalapiya({ release, place }: { release: Release; place: "hero" | "card" }) {
@@ -58,6 +59,7 @@ export function GetSalapiya({ release, place }: { release: Release; place: "hero
           </p>
         )}
       </div>
+      <NewerNotice builtTag={release.tag} />
       <div className={styles.more}>
         <Link className={ui.linkRow} to="/download" viewTransition>
           Other downloads

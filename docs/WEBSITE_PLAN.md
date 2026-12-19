@@ -100,9 +100,9 @@ The pages are prerendered from that file, so the links, sizes and hashes are in 
 A rebuild takes a minute or two, then the new version is live everywhere.
 
 **3. In the visitor's browser, like the updater.** The page asks GitHub the updater's question once per visit, in case it was built before the latest release:
-- It calls `GET https://api.github.com/repos/RAbnza/salapiya-app/releases/latest`. The API allows calls from a web page, with a limit of 60 an hour per visitor. It keeps the answer and its ETag in `sessionStorage` (not a cookie) so a visit asks only once.
+- It calls `GET https://api.github.com/repos/RAbnza/salapiya-app/releases/latest`. The API allows calls from a web page, with a limit of 60 an hour per visitor. It keeps the answer and its ETag in `sessionStorage` (not a cookie) so a visit asks only once. A tab left open over an hour asks again with `If-None-Match`, so an unchanged answer is a 304. It's in `src/latest.ts`.
 - **The same tag as the built page:** nothing happens.
-- **A newer release:** the links stay as they are, with a notice: "Salapiya ‹version› is out. This page catches up in a few minutes; until then it's on GitHub", linking the release page. The site never links a file it hasn't verified.
+- **A newer release:** the links stay as they are, with a notice by the download button, on Home (the first view and the closing section) and on Download: "Salapiya ‹version› is out. This page will show it in a few minutes. Until then, you can get it on GitHub." and the link "Get ‹version› on GitHub" to the release page. It only names a release whose tag is `salapiya-v` and a version newer than the page's, and only links salapiya-app's own release page. The site never links a file it hasn't verified.
 - **If GitHub doesn't answer** (offline, rate limited): nothing changes, and nothing is shown.
 
 **What stage 2 found (19 December 2026):** a page can't read a release's files, so layer 3 is the notice only. I tried from a page served on `localhost` in Edge 159, and checked the headers with curl:
@@ -415,7 +415,7 @@ I drafted this in stage 1, with 0.9.0's figures. Versions, sizes, dates and hash
 - **Updating:** "Since 0.8.0, Salapiya checks for a new version once a day and offers it inside the app. It only offers an update if its signature checks out."
 - **Checking a file by hand:** "Each file's SHA-256 fingerprint is listed above and in SHA256SUMS.txt on the release. On Windows, in PowerShell:" `Get-FileHash -Algorithm SHA256 .\‹Salapiya-0.9.0-windows-x64-setup.exe›` "The result should match the fingerprint above."
 - Link: "All releases on GitHub".
-- Layer 3's notice ([section 4](#4-staying-current-like-the-apps-updater)): "Salapiya ‹version› is out. This page will show it in a few minutes. Until then, you can get it on GitHub."
+- Layer 3's notice ([section 4](#4-staying-current-like-the-apps-updater)), in the site's information notice under the download button: "Salapiya ‹version› is out. This page will show it in a few minutes. Until then, you can get it on GitHub." Link: "Get ‹version› on GitHub".
 
 **What's new** (`/whats-new`)
 - Title: "What's new". Line: "What changed in each version, newest first. It's the same text the app shows you after an update."
@@ -449,6 +449,45 @@ Small, and each goes through salapiya-app's own review:
    - on `workflow_dispatch`.
 
    It runs only on `RAbnza/salapiya-app`, with no permissions beyond reading, and its only step is the `curl -fsS -X POST`.
+
+   I wrote the file in stage 5. It goes into salapiya-app through its own review, as `.github/workflows/salapiya-website.yml`:
+
+   ```yaml
+   # Rebuilds the Salapiya website (RAbnza/salapiya-web on Vercel), so /download shows the
+   # newest release: when a release is published or edited, once a day, and by hand.
+   name: Salapiya website
+
+   on:
+     release:
+       types: [published, edited]
+     schedule:
+       - cron: "17 3 * * *" # 03:17 UTC daily; catches files uploaded after publishing
+     workflow_dispatch:
+
+   permissions:
+     contents: read
+
+   concurrency:
+     group: salapiya-website
+     cancel-in-progress: true
+
+   jobs:
+     rebuild:
+       if: github.repository == 'RAbnza/salapiya-app'
+       runs-on: ubuntu-latest
+       timeout-minutes: 5
+       steps:
+         - name: Ask Vercel to rebuild the website
+           env:
+             HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+           run: curl -fsS --retry 3 --retry-all-errors -X POST "$HOOK" -o /dev/null
+   ```
+
+   The hook's URL goes through `env`, never straight into the command, and `-o /dev/null` keeps Vercel's answer out of the log. Turning it on, once the Vercel project exists:
+   1. Vercel › the `salapiya` project › Settings › Git › Deploy Hooks: create `salapiya-app release` for branch `main`, and copy its URL. It's a secret: never in a repository, a log or a chat.
+   2. salapiya-app › Settings › Secrets and variables › Actions › New repository secret: `VERCEL_DEPLOY_HOOK_URL`, the URL.
+   3. Add the workflow above to salapiya-app in a pull request, and merge it.
+   4. salapiya-app › Actions › Salapiya website › Run workflow. Vercel's Deployments page should show a new production build from the Deploy Hook within a minute, and the job should be green.
 2. **The invite page's "Get Salapiya" links** point to the website's `/download`. Android's `intent:` fallback stays on `releases/latest`, which works even if the site is down.
 3. **The README** links to the website above the screenshots.
 4. **OPERATIONS_AND_RELEASE** gets a "The website" section: what rebuilds it, what it refuses, and how to rebuild by hand. The release steps gain one check after publishing: `/download` shows the new version, and its hashes match `SHA256SUMS.txt`.
@@ -633,3 +672,5 @@ Download Salapiya · Version 0.9.0 · Published 15 Dec 2026 · ✓ Signature che
 | 20 Dec 2026 | Every page's text rewritten in my own plain voice, because parts read like an AI wrote them. The rule is in section 9. |
 | 20 Dec 2026 | The big logo in the first view didn't look good and the bold text was too large on both phone and Windows. Now **the name is in the sentence**: a small "Free for Windows and Android" pill, then one smaller heading (24 px on a phone, 36 px from 600 px wide) with "Salapiya" in purple. No logo there, so the bar's logo shows from the start and the logo hand-off is gone. The footer is centred on phones. |
 | 20 Dec 2026 | The logo back in the first view, but small: the mark alone at 64 px above the pill. The stacked logo carries the tagline, which is unreadable at that size, and the name is already in the heading. |
+| 20 Dec 2026 | Stage 5, staying current. Layer 3's notice sits **by the download button** (Home's first view and closing section, and Download), in the information notice style, rather than a band under the bar or a floating card: it's where people look before downloading. A visit asks GitHub once; a tab left open asks again after an hour with the ETag. |
+| 20 Dec 2026 | The Deploy Hook workflow for salapiya-app is written out in section 10 with its four setup steps. It isn't added to salapiya-app from here; it waits for the Vercel project. |

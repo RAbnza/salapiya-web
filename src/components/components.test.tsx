@@ -1,13 +1,18 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { THEME_KEY } from "../head-script";
+import { latestOnce } from "../latest";
 import { Bar } from "./Bar";
 import { Footer, SkipLink } from "./Footer";
 import { GetSalapiya } from "./GetSalapiya";
+import { NewerNotice } from "./NewerNotice";
 import { testRelease } from "./test-release";
 import { ThemeSwitch } from "./ThemeSwitch";
+
+// No real GitHub: the in-browser check answers "nothing newer" unless a test says otherwise.
+vi.mock("../latest", () => ({ latestOnce: vi.fn(async () => null) }));
 
 const at = (path: string, ui: React.ReactNode) =>
   render(<MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>);
@@ -195,5 +200,41 @@ describe("GetSalapiya", () => {
     at("/", <GetSalapiya release={noWindows} place="hero" />);
     expect(screen.queryByRole("link", { name: "Download for Windows" })).toBeNull();
     expect(screen.getByRole("link", { name: "Download for Android" })).toBeTruthy();
+  });
+});
+
+describe("NewerNotice", () => {
+  const newer = {
+    version: "0.9.1",
+    url: "https://github.com/RAbnza/salapiya-app/releases/tag/salapiya-v0.9.1",
+  };
+
+  it("shows nothing when the page's release is still the latest", async () => {
+    render(<NewerNotice builtTag="salapiya-v0.9.0" />);
+    await Promise.resolve();
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  it("names a newer release and links its release page", async () => {
+    vi.mocked(latestOnce).mockResolvedValueOnce(newer);
+    render(<NewerNotice builtTag="salapiya-v0.9.0" />);
+    expect(
+      await screen.findByText(
+        "Salapiya 0.9.1 is out. This page will show it in a few minutes. Until then, you can get it on GitHub.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Get 0.9.1 on GitHub" }).getAttribute("href")).toBe(
+      newer.url,
+    );
+    expect(latestOnce).toHaveBeenCalledWith("salapiya-v0.9.0");
+  });
+
+  it("sits under the download buttons without changing them", async () => {
+    vi.mocked(latestOnce).mockResolvedValueOnce(newer);
+    at("/", <GetSalapiya release={testRelease} place="hero" />);
+    await screen.findByRole("link", { name: "Get 0.9.1 on GitHub" });
+    expect(screen.getByRole("link", { name: "Download for Windows" }).getAttribute("href")).toBe(
+      windows.url,
+    );
   });
 });

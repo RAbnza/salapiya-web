@@ -1,0 +1,15 @@
+@layer base, ui, components, page;
+
+@layer components {
+  /* Takes no room (and adds no gap) until there's a notice, yet stays in the accessibility
+     tree so the notice is announced when it arrives. */
+  .slot:empty {
+    display: contents;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+}

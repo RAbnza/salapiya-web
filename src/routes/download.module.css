@@ -44,6 +44,10 @@
     display: grid;
     gap: var(--card-gap);
   }
+  /* A release newer than this page: under the card, before the other files. */
+  .newer {
+    margin-top: var(--card-gap);
+  }
   .device {
     display: flex;
     flex-direction: column;
