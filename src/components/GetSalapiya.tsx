@@ -26,7 +26,7 @@ export function GetSalapiya({ release, place }: { release: Release; place: "hero
           </p>
           {hero && androidSmall && (
             <a className={ui.linkRow} href={androidSmall.url}>
-              Smaller file for most recent phones · {formatSize(androidSmall.size)}
+              Smaller file for newer phones · {formatSize(androidSmall.size)}
               <Icon name="chevron" small />
             </a>
           )}
@@ -48,21 +48,23 @@ export function GetSalapiya({ release, place }: { release: Release; place: "hero
           <div className={ui.notice} role="note">
             <Icon name="info" />
             <p>
-              Salapiya isn't on iPhone or Mac yet. It's planned. For now it runs on Windows and
-              Android.
+              There's no iPhone or Mac version yet, but I plan to make one. For now, Salapiya runs
+              on Windows and Android.
             </p>
           </div>
         ) : (
-          <p className={ui.caption}>Salapiya isn't on iPhone or Mac yet. It's planned.</p>
+          <p className={ui.caption}>
+            There's no iPhone or Mac version yet, but I plan to make one.
+          </p>
         )}
       </div>
       <div className={styles.more}>
-        <Link className={ui.linkRow} to="/download">
+        <Link className={ui.linkRow} to="/download" viewTransition>
           Other downloads
           <Icon name="chevron" small />
         </Link>
         {hero && (
-          <Link className={ui.linkRow} to="/whats-new">
+          <Link className={ui.linkRow} to="/whats-new" viewTransition>
             New in {release.version}
             <Icon name="chevron" small />
           </Link>

@@ -37,12 +37,17 @@ describe("blobSha", () => {
 });
 
 describe("convert", () => {
-  it("makes AVIF and WebP, scaling a wide Windows shot down to 1440", async () => {
+  it("makes AVIF and WebP, keeping today's Windows shot at its full size", async () => {
     const out = await convert("windows-light-overview", await png(2160, 1350));
-    expect(out.width).toBe(1440);
-    expect(out.height).toBe(900);
+    expect(out.width).toBe(2160);
+    expect(out.height).toBe(1350);
     expect((await sharp(out.avif).metadata()).format).toBe("heif");
     expect((await sharp(out.webp).metadata()).format).toBe("webp");
+  });
+
+  it("scales a shot wider than its platform's limit down", async () => {
+    const out = await convert("windows-light-overview", await png(3240, 2025));
+    expect([out.width, out.height]).toEqual([2160, 1350]);
   });
 
   it("never scales a small shot up", async () => {

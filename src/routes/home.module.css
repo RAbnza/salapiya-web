@@ -1,36 +1,95 @@
-/* Home, the stacked layout (plan §15). Tokens only. */
+/* Home (plan §15). The stacked page first; the scenes, under `:root.motion`, after it.
+   Tokens only. Screenshots are only ever shown at their own size or smaller, so they stay sharp. */
 
 @layer base, ui, components, page;
 
 @layer page {
-  /* ---------- First view and What it does ---------- */
-  .story {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    column-gap: var(--space-xxxl);
+  /* ---------- Bands ---------- */
+  .band {
+    padding-block: var(--space-section);
+  }
+  .surface {
+    background: var(--surface);
+    border-block: var(--hairline) solid var(--divider);
+  }
+  .wrap {
     max-width: var(--content-max);
     margin-inline: auto;
     padding-inline: var(--page-gutter);
   }
+  .band h2,
+  .tourTitle {
+    margin: 0 0 var(--space-sm);
+    font: var(--headline-medium);
+  }
+  .sectionLede {
+    max-width: var(--reading-max);
+    margin: 0 0 var(--space-xxl);
+    color: var(--secondary);
+  }
+  .small {
+    display: block;
+  }
+  .wide {
+    display: none;
+  }
+  @media (min-width: 1000px) {
+    .band h2,
+    .tourTitle {
+      font: var(--display-medium);
+    }
+    .sectionLede {
+      margin-bottom: var(--space-xxxl);
+    }
+    .small {
+      display: none;
+    }
+    .wide {
+      display: block;
+    }
+  }
 
-  .hero {
+  /* ---------- The story, stacked: the first view, then the four parts ---------- */
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding: var(--space-xxl) var(--page-gutter) var(--space-section);
+  }
+  .copy {
+    display: contents;
+  }
+
+  .intro {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-block: var(--space-xxl) var(--space-xxxl);
     text-align: center;
   }
-  .heroLogo {
+  /* The logo's mark, small, a pill, then one sentence with the name in purple. */
+  .mark {
     width: var(--logo-hero);
-    margin-bottom: var(--space-xl);
+    height: auto;
+    margin-bottom: var(--space-lg);
   }
-  .heroLogo img {
-    width: 100%;
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 var(--space-lg);
+    padding: var(--space-xs) var(--space-md);
+    border-radius: var(--radius-pill);
+    background: var(--selection);
+    color: var(--on-selection);
+    font: var(--label-large);
   }
   .headline {
-    max-width: 16ch;
-    margin: 0 0 var(--space-lg);
-    font: var(--display-medium);
+    max-width: 18ch;
+    margin: 0 0 var(--space-md);
+    font: var(--headline-medium);
+  }
+  .name {
+    color: var(--primary);
   }
   .lede {
     max-width: 34ch;
@@ -38,31 +97,67 @@
     color: var(--secondary);
   }
 
-  .heroShot {
+  /* The first view's window and phone: wide screens only. */
+  .heroArt {
+    display: none;
+    position: relative;
+    aspect-ratio: var(--shot-windows-aspect);
+  }
+  .window {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    display: grid;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-overlay);
+    translate: -50% -50%;
+  }
+  .screen {
+    grid-area: 1 / 1;
+  }
+  /* Stacked, the window shows the Overview only (the others never load). */
+  .window > .screen + .screen {
+    display: none;
+  }
+  .heroPhone {
+    position: absolute;
+    left: calc(-1 * var(--space-xxxl));
+    bottom: calc(-1 * var(--space-xxxl));
+    width: 26%;
+    box-shadow: var(--shadow-overlay);
+  }
+  .device {
     display: none;
   }
 
+  .tour {
+    margin-top: var(--space-section);
+  }
   .eyebrow {
     margin-bottom: var(--space-md);
   }
   .tourTitle {
-    margin: 0 0 var(--space-xl);
-    font: var(--headline-medium);
+    margin-bottom: var(--space-xxl);
+  }
+  .steps {
+    display: none;
   }
   .parts {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xxl);
+    gap: var(--space-section);
   }
   .part {
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
+    gap: var(--space-xl);
   }
   .partHead {
     display: flex;
     align-items: center;
     gap: var(--space-md);
+    margin-bottom: var(--space-md);
   }
   .partHead h3 {
     margin: 0;
@@ -94,53 +189,50 @@
     color: var(--secondary);
   }
 
-  /* Each part's own screenshot: the phone one on phones and tablets, Windows on a wide screen. */
+  /* A phone's screenshot shows its top: the part's main card, not two screens of scrolling. */
   .forPhone {
     width: 100%;
     max-width: 22rem;
-    margin: var(--space-sm) auto 0;
+    max-height: var(--shot-phone-h);
+    margin-inline: auto;
   }
   .forWindows {
     display: none;
-    margin-top: var(--space-sm);
   }
 
   @media (min-width: 600px) {
     .headline {
-      font: var(--display-large);
+      font: var(--display-medium);
     }
   }
 
-  /* Wide: the text column left and the Windows Overview right, beside the first view. */
   @media (min-width: 1000px) {
-    .story {
+    .stage {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--space-xxxl);
+      align-items: center;
+      padding-top: var(--space-section);
     }
-    .hero {
+    .intro {
       grid-column: 1;
       grid-row: 1;
       align-items: flex-start;
-      padding-block: var(--space-xxl);
       text-align: start;
     }
-    .heroLogo {
-      display: none;
-    }
-    .heroShot {
+    .heroArt {
       display: block;
       grid-column: 2;
       grid-row: 1;
-      align-self: start;
-      margin-top: var(--space-xxl);
     }
     .tour {
       grid-column: 1 / -1;
-      grid-row: 2;
     }
-    .parts {
+    /* Each part a row: its words left, the whole Windows screen right. */
+    .part {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: var(--space-xxl) var(--space-xxxl);
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      column-gap: var(--space-xxxl);
+      align-items: center;
     }
     .forPhone {
       display: none;
@@ -150,162 +242,51 @@
     }
   }
 
-  /* ---------- The scroll story (plan §8, "Motion") ----------
-     Only while <html> has the `motion` class: JavaScript on, motion allowed, a window at least
-     560 tall. home-motion.ts moves things; this lays the page out for it. Without the class
-     the page above is the stacked layout, and the pinned column isn't shown. */
-  .media {
-    display: none;
-  }
-  .layers {
-    display: grid;
-    width: 100%;
-    max-width: 22rem;
-    margin-inline: auto;
-  }
-  .layer {
-    grid-area: 1 / 1;
-  }
-  /* The shots after the first wait below, so nothing flashes before the script takes over. */
-  .layer + .layer {
-    opacity: 0;
-    transform: translateY(var(--distance)) scale(var(--tour-scale));
-  }
-  .phoneLayers .layer {
-    height: var(--shot-phone-h);
-  }
-  .phoneLayers .layer img {
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-  }
-  .windowsLayers {
-    display: none;
-  }
-
-  /* The hand-off shrinks the big logo toward its top edge, under the bar. */
-  :global(:root.motion) .heroLogo img {
-    transform-origin: 50% 0;
-  }
-  :global(:root.motion) .media {
-    display: block;
-    position: sticky;
-    top: var(--bar-height);
-    z-index: 1;
-    padding-block: var(--space-md);
-    background: var(--canvas);
-  }
-  :global(:root.motion) .part .forPhone,
-  :global(:root.motion) .part .forWindows {
-    display: none;
-  }
-  :global(:root.motion) .part {
-    justify-content: center;
-    min-height: var(--tour-step);
-  }
-  :global(:root.motion) .parts {
-    padding-bottom: var(--tour-tail);
-  }
-
-  /* Wide: the text column left; one sticky Windows column right, from the first view on. */
-  @media (min-width: 1000px) {
-    :global(:root.motion) .tour {
-      display: contents;
-    }
-    :global(:root.motion) .eyebrow,
-    :global(:root.motion) .tourTitle,
-    :global(:root.motion) .parts {
-      grid-column: 1;
-    }
-    :global(:root.motion) .hero {
-      min-height: calc(100vh - var(--bar-height));
-    }
-    :global(:root.motion) .heroShot {
-      display: none;
-    }
-    :global(:root.motion) .media {
-      grid-column: 2;
-      grid-row: 1 / span 4;
-      align-self: start;
-      top: calc(var(--bar-height) + var(--space-xxl));
-      margin-top: var(--space-xxl);
-      padding-block: 0;
-      background: transparent;
-    }
-    :global(:root.motion) .phoneLayers {
-      display: none;
-    }
-    :global(:root.motion) .windowsLayers {
-      display: grid;
-      max-width: none;
-    }
-    :global(:root.motion) .parts {
-      display: flex;
-    }
-    :global(:root.motion) .part {
-      min-height: var(--tour-step-wide);
-    }
-  }
-
   /* ---------- The other platform, records, the closing card ---------- */
-  .section {
-    max-width: var(--content-max);
-    margin-inline: auto;
-    padding: var(--space-xxxl) var(--page-gutter) 0;
-  }
-  .section h2 {
-    margin: 0 0 var(--space-sm);
-    font: var(--headline-medium);
-  }
-  .sectionLede {
-    max-width: var(--reading-max);
-    margin: 0 0 var(--space-xl);
-    color: var(--secondary);
-  }
-
   .gallery {
     display: grid;
     gap: var(--card-gap);
   }
   .phones {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--card-gap);
+    display: flex;
+    justify-content: center;
+    gap: var(--space-xl);
   }
-  .wide {
-    display: none;
+  /* Phones by height, so the three sit side by side whole. */
+  .phones .galleryShot img {
+    width: auto;
+    height: var(--shot-phone-h);
+  }
+  :global(:root.motion) .phones .galleryShot img {
+    height: calc(var(--stage-h) - 2 * var(--space-section) - var(--space-xxxl));
   }
   @media (min-width: 600px) {
     .gallery {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
   }
-  @media (min-width: 1000px) {
-    .small {
-      display: none;
-    }
-    .wide {
-      display: block;
-    }
-  }
 
   .records {
     display: grid;
-    gap: var(--card-gap);
-    margin-bottom: var(--space-lg);
+    gap: var(--space-xxl) var(--space-xl);
+    margin-bottom: var(--space-xxl);
   }
   @media (min-width: 600px) {
     .records {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1000px) {
+    .records {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   .record {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-md);
+    padding-top: var(--space-xl);
+    border-top: var(--focus-width) solid var(--primary);
   }
   .record > svg {
-    margin-top: var(--space-xxs);
+    margin-bottom: var(--space-md);
     color: var(--primary);
   }
   .record h3 {
@@ -318,23 +299,40 @@
     font: var(--body-medium);
   }
 
+  /* The closing card: the download and my note on one side, the app rising out of the card's
+     edge on the other (whole screenshots, cut by the card, never enlarged). */
   .final {
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--radius-overlay);
+    background: var(--selection);
+  }
+  .finalMain {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-md);
-    padding-block: var(--space-xxl);
+    padding: var(--space-xxl) var(--card-padding) 0;
     text-align: center;
+  }
+  .finalEyebrow {
+    margin-bottom: var(--space-sm);
   }
   .final h2 {
-    margin: 0;
+    color: var(--on-selection);
   }
-
+  .finalLede {
+    margin: 0 0 var(--space-xl);
+    color: var(--secondary);
+  }
+  .finalGet {
+    display: contents;
+  }
   .why {
     max-width: var(--reading-max);
-    margin: var(--space-xxxl) auto 0;
+    margin: var(--space-xxl) 0 0;
+    padding-top: var(--space-xl);
+    border-top: var(--hairline) solid var(--border);
     color: var(--secondary);
-    text-align: center;
   }
   .why blockquote {
     margin: 0 0 var(--space-sm);
@@ -346,5 +344,232 @@
   }
   .why figcaption {
     font: var(--body-medium);
+  }
+  .finalArt {
+    position: relative;
+    min-height: var(--shot-phone-h);
+  }
+  .finalWindow,
+  .finalPhone {
+    position: absolute;
+    box-shadow: var(--shadow-overlay);
+  }
+  .finalWindow {
+    top: var(--space-xxl);
+    left: var(--space-xxxl);
+    width: 150%;
+  }
+  .finalPhone {
+    top: calc(var(--space-xxxl) * 2);
+    left: var(--card-padding);
+    width: 38%;
+  }
+  @media (prefers-contrast: more) {
+    .final {
+      border: var(--hairline) solid var(--text);
+    }
+  }
+  @media (min-width: 600px) {
+    .finalPhone {
+      width: 28%;
+    }
+  }
+  @media (min-width: 1000px) {
+    .final {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      min-height: calc(var(--stage-h) - 2 * var(--space-section));
+    }
+    .finalMain {
+      align-items: flex-start;
+      justify-content: center;
+      padding: var(--space-xxxl);
+      text-align: start;
+    }
+    .final h2 {
+      font: var(--display-large);
+    }
+    .finalArt {
+      min-height: 0;
+    }
+    .finalWindow {
+      top: var(--space-xxxl);
+      left: calc(var(--space-xxxl) * 2);
+      width: 125%;
+    }
+    .finalPhone {
+      top: auto;
+      bottom: calc(-1 * var(--space-xxxl) * 2);
+      left: 0;
+      width: 30%;
+    }
+  }
+
+  /* =========================================================================================
+     The scenes (plan §8, "Motion"). Only while <html> has the `motion` class: JavaScript on,
+     motion allowed, a window at least 560 tall. home-motion.ts moves things; this lays the page
+     out for it. The page always scrolls freely, with no snap: snapping cut a scene short in one
+     jump and fought short scrolls. Each scene glides after the scroll instead (--scroll-sync).
+     ========================================================================================= */
+
+  /* One stage, held under the bar while the story scrolls by. */
+  :global(:root.motion) .story {
+    position: relative;
+    height: calc(var(--stage-h) * var(--story-length));
+  }
+  :global(:root.motion) .stage {
+    position: sticky;
+    top: var(--bar-height);
+    height: var(--stage-h);
+    max-width: none;
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: var(--space-xl) 0 0;
+    overflow: hidden;
+  }
+  :global(:root.motion) .copy {
+    display: grid;
+    position: relative;
+    z-index: 1;
+    padding-inline: var(--page-gutter);
+  }
+  :global(:root.motion) .intro {
+    position: absolute;
+    inset: calc(-1 * var(--space-xl)) 0 auto;
+    height: var(--stage-h);
+    justify-content: center;
+    padding-inline: var(--page-gutter);
+  }
+  /* A keyboard can always reach and see the first view's buttons. */
+  :global(:root.motion) .intro:focus-within {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  :global(:root.motion) .tour {
+    grid-area: 1 / 1;
+    margin: 0;
+    opacity: 0;
+  }
+  :global(:root.motion) .tourTitle {
+    margin-bottom: var(--space-lg);
+  }
+  :global(:root.motion) .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xl);
+    color: var(--secondary);
+    font: var(--label-large);
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  /* Each part's bar: empty, filling while I scroll through the part, full once I've passed it. */
+  .track {
+    overflow: hidden;
+    height: var(--space-xs);
+    border-radius: var(--radius-pill);
+    background: var(--divider);
+  }
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  :global(:root.motion) .parts {
+    display: grid;
+  }
+  :global(:root.motion) .part {
+    display: block;
+    grid-area: 1 / 1;
+    opacity: 0;
+  }
+  :global(:root.motion) .part .forPhone,
+  :global(:root.motion) .part .forWindows {
+    display: none;
+  }
+
+  /* Phones and tablets: the phone under the words, showing the top of its screen. */
+  :global(:root.motion) .device {
+    display: grid;
+    align-content: start;
+    justify-self: center;
+    width: min(100% - 2 * var(--page-gutter), 22rem);
+    margin-top: var(--space-xl);
+    overflow: hidden;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    opacity: 0;
+  }
+  :global(:root.motion) .device > .screen + .screen {
+    opacity: 0;
+  }
+
+  /* Wide: the words left; the window from the first view right, free to grow over the stage. */
+  @media (min-width: 1000px) {
+    :global(:root.motion) .stage {
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      padding: 0 max(var(--page-gutter), (100% - var(--content-max)) / 2 + var(--page-gutter));
+    }
+    :global(:root.motion) .copy {
+      padding: 0;
+    }
+    /* Over the tour, which waits unseen in the same cell: the first view's links take the clicks
+       until it has left the stage. */
+    :global(:root.motion) .intro {
+      position: relative;
+      z-index: 1;
+      inset: auto;
+      grid-area: 1 / 1;
+      height: auto;
+      padding: 0;
+    }
+    :global(:root.motion) .heroArt {
+      z-index: 2;
+    }
+    /* The window at the size it grows to, scaled down to the first view's box by the script. */
+    :global(:root.motion) .window[data-grown] {
+      width: min(
+        100vw - 2 * var(--page-gutter),
+        (var(--stage-h) - 2 * var(--space-xxl)) * var(--shot-windows-aspect)
+      );
+    }
+    :global(:root.motion) .window > .screen + .screen {
+      display: block;
+      opacity: 0;
+    }
+    :global(:root.motion) .heroPhone {
+      z-index: 1;
+    }
+    :global(:root.motion) .device {
+      display: none;
+    }
+  }
+
+  /* The scenes under the story: one screen each, whole by the time they reach the bar. */
+  :global(:root.motion) [data-scene] {
+    display: flex;
+    align-items: center;
+    min-height: var(--stage-h);
+    padding-block: var(--space-xxl);
+  }
+  :global(:root.motion) [data-scene] > .wrap {
+    width: 100%;
+  }
+  :global(:root.motion) .small[data-scene] .galleryShot + .galleryShot {
+    display: none;
+  }
+  @media (min-width: 1000px) {
+    :global(:root.motion) .small[data-scene] {
+      display: none;
+    }
+  }
+  @media (width < 1000px) {
+    :global(:root.motion) .wide[data-scene] {
+      display: none;
+    }
   }
 }

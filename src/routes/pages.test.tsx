@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-// What's new, Privacy and the 404 (plan §9), and the bar's part in Home's logo hand-off.
+// What's new, Privacy and the 404 (plan §9).
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Bar } from "../components/Bar";
 import { testRelease } from "../components/test-release";
 import type { ReleaseNotes } from "../release";
 
@@ -11,7 +10,8 @@ import type { ReleaseNotes } from "../release";
 vi.mock("../release", () => ({ release: testRelease }));
 
 const { FOLD_FROM, versionHeading, WhatsNew } = await import("./whats-new");
-const { ISSUES_URL, Privacy } = await import("./privacy");
+const { Privacy } = await import("./privacy");
+const { ISSUES_URL } = await import("../components/Footer");
 const { default: NotFound } = await import("./not-found");
 
 const at = (path: string, ui: React.ReactNode) =>
@@ -42,7 +42,7 @@ describe("What's new", () => {
     expect(screen.getByRole("heading", { level: 1, name: "What's new" })).toBeTruthy();
     expect(
       screen.getByText(
-        "Every version's notes, newest first: the same text Salapiya shows after an update.",
+        "What changed in each version, newest first. It's the same text the app shows you after an update.",
       ),
     ).toBeTruthy();
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
@@ -111,7 +111,7 @@ describe("Privacy", () => {
       "App lock",
       "This website",
     ]);
-    expect(screen.getByText(/so it matches the app at 0\.9\.0\.$/)).toBeTruthy();
+    expect(screen.getByText(/This is how Salapiya 0\.9\.0 works\.$/)).toBeTruthy();
   });
 
   it("says what a backup holds and that only its recovery secret opens it", () => {
@@ -121,7 +121,7 @@ describe("Privacy", () => {
     ).toBeTruthy();
     expect(
       screen.getByText(
-        "A backup is encrypted with a recovery secret that only you keep. Without the secret nobody can open it, me included, so keep the backup and the secret in separate places.",
+        "A backup is encrypted with a recovery secret that only you keep. Without the secret nobody can open it, not even me. Keep the backup and the secret in separate places.",
       ),
     ).toBeTruthy();
   });
@@ -135,28 +135,14 @@ describe("Privacy", () => {
 });
 
 describe("The 404", () => {
-  it("says the page isn't here, with Download first and Home beside it", () => {
+  it("says the page doesn't exist, with Download first and Home beside it", () => {
     at("/nowhere", <NotFound />);
-    expect(screen.getByRole("heading", { level: 1, name: "This page isn't here" })).toBeTruthy();
-    expect(screen.getByText("The link may be old or mistyped.")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "This page doesn't exist" })).toBeTruthy();
+    expect(screen.getByText("The link might be old, or there's a typo in it.")).toBeTruthy();
     const links = screen.getAllByRole("link");
     expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["Download Salapiya", "/download"],
       ["Go to Home", "/"],
     ]);
-  });
-});
-
-describe("Bar and the logo hand-off", () => {
-  it("marks its logo for the hand-off on Home only", () => {
-    at("/", <Bar />);
-    expect(
-      screen.getByRole("link", { name: /^Salapiya, home/ }).hasAttribute("data-handoff-bar"),
-    ).toBe(true);
-    cleanup();
-    at("/download", <Bar />);
-    expect(
-      screen.getByRole("link", { name: /^Salapiya, home/ }).hasAttribute("data-handoff-bar"),
-    ).toBe(false);
   });
 });

@@ -14,7 +14,7 @@ import styles from "./download.module.css";
 export const meta = () =>
   pageMeta(
     "Download Salapiya",
-    `Download Salapiya ${release.version} for Windows or Android, with install help and each file's SHA-256.`,
+    `Download Salapiya ${release.version} for Windows or Android, and see how to install it.`,
     "/download",
   );
 
@@ -40,9 +40,9 @@ export default function Download() {
           <Icon name="expand" small />
         </summary>
         <p className={styles.prose}>
-          This page lists only the files named in the release's signed manifest, checked with the
-          same key Salapiya's own updater uses. If a check fails, the page keeps the last release
-          that passed.
+          Every release comes with a signed list of its files. This page checks that list with the
+          same key the app's updater uses, and only links files that are on it. If a new release
+          ever fails the check, the page stays on the last one that passed.
         </p>
       </details>
 
@@ -61,12 +61,12 @@ export default function Download() {
               Download for Android
             </a>
             <p className={`${ui.caption} ${ui.tabular}`}>
-              <strong>Universal APK</strong> · {formatSize(android.size)} · works on every phone.
-              Not sure? Take this one.
+              <strong>Universal APK</strong> · {formatSize(android.size)}. It works on every phone,
+              so pick this one if you're not sure.
             </p>
             {androidSmall && (
               <a className={ui.linkRow} href={androidSmall.url}>
-                Smaller, for most recent phones: arm64 APK · {formatSize(androidSmall.size)}
+                Smaller arm64 APK for newer phones · {formatSize(androidSmall.size)}
                 <Icon name="chevron" small />
               </a>
             )}
@@ -98,8 +98,8 @@ export default function Download() {
           <p className={`${ui.eyebrow} ${styles.deviceEyebrow}`}>For iPhone and Mac</p>
           <h2 id="apple-title">Not yet</h2>
           <p className={ui.caption}>
-            Salapiya isn't on iPhone or Mac yet. It's planned. Below are the files for Windows and
-            Android, if you'd like it on another device.
+            There's no iPhone or Mac version yet, but I plan to make one. If you also have a Windows
+            PC or an Android phone, the files for those are below.
           </p>
         </section>
       </div>
@@ -151,7 +151,7 @@ export default function Download() {
       </ul>
       <div className={`${ui.notice} ${styles.appleNote}`} role="note" data-pick-hide="apple">
         <Icon name="info" />
-        <p>iPhone and Mac: Salapiya isn't there yet. It's planned.</p>
+        <p>There's no iPhone or Mac version yet, but I plan to make one.</p>
       </div>
 
       <h2>Installing</h2>
@@ -164,14 +164,15 @@ export default function Download() {
           <ol className={styles.steps}>
             <li>Open the setup file you downloaded.</li>
             <li>
-              Windows may say it protected your PC, with the publisher as Unknown publisher. Choose{" "}
+              Windows may say it protected your PC and list the publisher as unknown. Choose{" "}
               <strong>More info</strong>, then <strong>Run anyway</strong>.
             </li>
             <li>Follow the setup.</li>
           </ol>
           <p className={styles.prose}>
-            Windows warns because the setup isn't code-signed yet; signing needs a paid certificate.
-            The SHA-256 fingerprint above shows it's the file I published.
+            Windows warns you because I haven't code-signed the setup yet, which needs a paid
+            certificate. To be sure the file is the one I published, compare its SHA-256 fingerprint
+            with the one above.
           </p>
         </details>
         <details className={ui.fold}>
@@ -199,8 +200,8 @@ export default function Download() {
 
       <h2>Updating</h2>
       <p className={styles.prose}>
-        From 0.8.0 on, Salapiya checks for a new version once a day and offers it inside the app. It
-        only offers an update whose signature checks out.
+        Since 0.8.0, Salapiya checks for a new version once a day and offers it inside the app. It
+        only offers an update if its signature checks out.
       </p>
 
       <h2>Checking a file by hand</h2>

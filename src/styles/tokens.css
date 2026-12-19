@@ -45,9 +45,13 @@
   /* Widths */
   --content-max: 1280px; --reading-max: 640px; --review-max: 760px;
   --bar-height: 64px;
-  --logo-bar: 36px; --logo-hero: 168px; --icon: 24px; --icon-in-button: 20px;
+  --logo-bar: 36px; --logo-hero: 64px; --icon: 24px; --icon-in-button: 20px;
+  --logo-footer: 176px;
   --hairline: 1px; --focus-width: 2px; --focus-offset: 2px;
   --shot-phone-h: min(46vh, 26rem); --shot-desktop-w: 100%;
+  --shot-windows-aspect: 1.6;              /* the Windows screenshots, 2160 × 1350 */
+  --space-section: 64px;                   /* between Home's bands; 112px from 1000 wide */
+  --stage-h: calc(100svh - var(--bar-height)); /* one scene of Home's story, under the bar */
 
   /* Motion */
   --quick: 100ms; --short: 160ms; --medium: 240ms; --long: 360ms; --moment: 1200ms;
@@ -59,16 +63,17 @@
   --press-icon: 0.94; --press-button: 0.96; --press-card: 0.98;
   --distance: 24px; --stagger: 30ms; --stagger-max: 6;
 
-  /* Home's scroll story (plan §8, "Motion"). src/motion.ts reads these for anime.js. */
-  --scroll-sync: 0.25;                     /* onScroll's smoothing: trails the scroll, then settles */
-  --handoff-rise: 48px; --handoff-scale: 0.65;
-  --tour-scale: 0.96;                      /* a shot waiting below, or leaving */
-  --tour-line: 72%; --tour-line-wide: 50%; /* the reading line, from the top of the window */
-  --tour-step: 55vh; --tour-step-wide: 70vh; --tour-tail: 30vh;
+  /* Home's scenes (plan §8, "Motion"). src/motion.ts reads these for anime.js. */
+  --scroll-sync: 0.12;                     /* onScroll's smoothing: glides after the scroll, then settles */
+  --story-length: 6.4;                     /* the story's height, in stages (it holds for 5.4) */
+  --scene-scale: 0.9;                      /* a piece waiting to come in, or going out */
 }
 
 @media (min-width: 600px) {
   :root { --page-gutter: 24px; --section-gap: 32px; --card-gap: 16px; --card-padding: 20px; }
+}
+@media (min-width: 1000px) {
+  :root { --space-section: 112px; }
 }
 @media (min-width: 1440px) {
   :root { --page-gutter: 32px; }

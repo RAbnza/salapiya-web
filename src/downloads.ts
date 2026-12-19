@@ -25,7 +25,7 @@ const KNOWN: Record<string, FileText> = {
   },
   "android/arm64-v8a": {
     title: "Android, arm64 APK",
-    detail: "Smaller, for most recent phones",
+    detail: "Smaller, for newer phones",
     label: "the arm64 APK",
   },
 };

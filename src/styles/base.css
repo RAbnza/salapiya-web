@@ -91,12 +91,49 @@
   display: none;
 }
 
+/* Turning the page (plan §8): a link to another page swipes, with the browser's view
+   transitions. The old page slides 96 and fades out; the new one slides in from 96 the other
+   side. The bar stays put. Forward is to a page further along the bar; back, an earlier one.
+   Browsers without view transitions change the page at once, as before. */
+.bar-turn {
+  view-transition-name: bar;
+}
+::view-transition-old(root) {
+  animation: page-out var(--exit-medium) var(--ease-exit) both;
+}
+::view-transition-new(root) {
+  animation: page-in var(--long) var(--ease-enter) both;
+}
+:root {
+  --turn: -1;
+}
+:root[data-turn="back"] {
+  --turn: 1;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--turn) * 4 * var(--distance)));
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--turn) * -4 * var(--distance)));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
+    animation: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
   }
 }

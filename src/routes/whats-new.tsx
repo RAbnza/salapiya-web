@@ -11,7 +11,8 @@ import { release, type Release, type ReleaseNotes } from "../release";
 import { pageMeta } from "../site";
 import styles from "./reading.module.css";
 
-const LEDE = "Every version's notes, newest first: the same text Salapiya shows after an update.";
+const LEDE =
+  "What changed in each version, newest first. It's the same text the app shows you after an update.";
 
 /** From this many versions on, the older ones fold away. */
 export const FOLD_FROM = 5;

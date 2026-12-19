@@ -1,6 +1,7 @@
 // The bar on every page (plan §9, "Shared parts"; §15, Navigation): the logo, Download,
 // What's new and Privacy, then the theme switch. On a phone the links fold behind "Menu",
-// a <details>, so it opens without JavaScript; the theme switch stays in view.
+// a <details>, so it opens without JavaScript; the theme switch stays in view. Every link to
+// another page turns it with a view transition (base.css, plan §8).
 import { useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import logoDark from "../assets/brand/salapiya_horizontal_on_dark.svg?url";
@@ -19,7 +20,7 @@ function NavLinks({ className }: { className?: string }) {
   return (
     <nav className={className} aria-label="Main">
       {NAV.map((item) => (
-        <NavLink key={item.to} to={item.to} className={styles.link}>
+        <NavLink key={item.to} to={item.to} className={styles.link} viewTransition>
           {item.label}
         </NavLink>
       ))}
@@ -37,10 +38,9 @@ export function Bar() {
   }, [pathname]);
 
   return (
-    <header className={styles.bar}>
+    <header className={`${styles.bar} bar-turn`}>
       <div className={styles.inner}>
-        {/* On Home, the logo hand-off (plan §8) fades this logo in as the big one goes under. */}
-        <Link to="/" className={styles.logo} data-handoff-bar={pathname === "/" || undefined}>
+        <Link to="/" className={styles.logo} viewTransition>
           {/* The logo files are used as they are: never redrawn or recoloured (plan §8). */}
           <img
             className="only-light"

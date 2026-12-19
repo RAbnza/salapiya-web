@@ -28,13 +28,17 @@
     margin-inline: auto;
   }
 
-  /* The first view is left-aligned beside the screenshot on a wide screen. */
+  /* The first view and the closing card are left-aligned beside the app on a wide screen. */
   @media (min-width: 1000px) {
     .hero {
       max-width: 24rem;
     }
+    .card {
+      margin-inline: 0;
+    }
     .hero .option > a:not(:first-child),
-    .hero .more {
+    .hero .more,
+    .card .more {
       justify-content: flex-start;
     }
   }

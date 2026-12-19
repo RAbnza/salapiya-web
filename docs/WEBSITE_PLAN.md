@@ -59,11 +59,11 @@ I wrote this on 16 December 2026, the day after Salapiya 0.9.0 shipped. Every co
 
 | Path | What's on it |
 |---|---|
-| `/` | The logo (both logo files already carry the tagline, "Your money, on your terms.") and the line "Keep track of your money, debts and groups."; a Download button for this device ([section 5](#5-picking-the-right-download)) with the version and size under it; what Salapiya does (Money, Debts, Groups, Life, the same four as the app's welcome screen), told as a scroll story beside its screenshots; the other platform's screenshots ("On Windows too" on a phone, "On your phone too" on a wide screen), light or dark by the page's theme; how records are kept (on the device, encrypted, works offline, optional Google sync); the Download button again; a footer with the source on GitHub, "Salapiya tracks money that moves elsewhere. It never holds, sends or lends money." and who made it ("Made by RAbnza"). The layout is in [section 15](#what-i-picked) and the words in [section 9](#page-text). |
+| `/` | The logo's mark, small, a pill, "Free for Windows and Android", then the heading "Salapiya keeps track of your money, your debts and the bills you split.", with the name in purple; a Download button for this device ([section 5](#5-picking-the-right-download)) with the version and size under it; what Salapiya does (Money, Debts, Groups, Life, the same four as the app's welcome screen), told as a scroll story beside its screenshots; the other platform's screenshots ("On Windows too" on a phone, "On your phone too" on a wide screen), light or dark by the page's theme; how records are kept (on the device, encrypted, works offline, optional Google sync); the Download button again; a footer with the source on GitHub, "Salapiya tracks money that moves elsewhere. It never holds, sends or lends money." and who made it ("Made by RAbnza"). The layout is in [section 15](#what-i-picked) and the words in [section 9](#page-text). |
 | `/download` | Every file of the latest release: what it's for, its size and its SHA-256. Which APK to take (as the release notes say: the universal one if you're not sure). What it needs: Windows x64, tested on Windows 11; Android 7.0 or later (the APK's `minSdk` is 24). Installing on Windows: Unknown publisher › More info › Run anyway. Installing on Android: open the APK, Allow from this source once, then Play Protect's scan or Install without scanning. Updating: in the app, from 0.8.0 on. Checking a file by hand: `Get-FileHash -Algorithm SHA256 ‹file›`. iPhone and Mac: not yet. A link to all releases. |
 | `/whats-new` | Every version's notes, newest first, from the release notes files. |
 | `/privacy` | A plain description, not legal text: what stays on the device; what syncs and where (Supabase and PowerSync) when Google is connected; what a backup holds; that App lock's PIN never leaves the device; that the website collects nothing. Written from salapiya-app's DATABASE and ARCHITECTURE docs so it matches the app. |
-| 404 | "This page isn't here", with links home and to Download. |
+| 404 | "This page doesn't exist", with links home and to Download. |
 
 ## 4. Staying current, like the app's updater
 
@@ -124,8 +124,8 @@ So the page can know a newer release exists but can't verify its files, and it n
 
 - The page guesses the device from the browser and puts that platform's file on the main button:
   - Windows: the setup.
-  - Android: the universal APK, with the arm64 one beside it as the smaller option for most recent phones. That matches the release notes' advice, because a browser can't tell a phone's processor reliably and the updater's arm64 check only works inside the app.
-  - iPhone, iPad and Mac: "Salapiya isn't on iPhone or Mac yet. It's planned." Then the other platforms' files.
+  - Android: the universal APK, with the arm64 one beside it as the smaller option for newer phones. That matches the release notes' advice, because a browser can't tell a phone's processor reliably and the updater's arm64 check only works inside the app.
+  - iPhone, iPad and Mac: "There's no iPhone or Mac version yet, but I plan to make one." Then the other platforms' files.
   - Anything else (Linux, ChromeOS): what's available, with no main button.
 - **It works without JavaScript:** every file is linked in the prerendered HTML, and the script only chooses which one gets the main button.
 - "Other downloads" always shows the rest.
@@ -286,7 +286,7 @@ Sizes go in `rem`, so the browser's text size scales them, as the app follows th
 
 ### Spacing, corners, depth and widths
 
-- **Spacing:** `2, 4, 8, 12, 16, 24, 32, 48`, named `xxs` to `xxxl`. The page gutter is 16 on a phone, 24 on a tablet and 32 on a wide screen, with 24 / 32 / 32 between sections and 12 / 16 / 16 between cards. Card padding is 16 on a phone and 20 above.
+- **Spacing:** `2, 4, 8, 12, 16, 24, 32, 48`, named `xxs` to `xxxl`. The page gutter is 16 on a phone, 24 on a tablet and 32 on a wide screen, with 24 / 32 / 32 between sections and 12 / 16 / 16 between cards. Card padding is 16 on a phone and 20 above. Home's bands are `--space-section` apart: 64 on a phone and tablet, 112 from 1000 wide.
 - **Touch targets:** at least 48 px tall on touch, as on the app's phone layout.
 - **Corners:** controls 10, cards 14, dialogs and popovers 20, pills fully round (the app's phone values).
 - **Depth:** two levels only. Cards are `surface` with a 1 px `divider` border and no shadow; menus and dialogs are `raised` with `--shadow-overlay`.
@@ -311,27 +311,31 @@ The app's motion tokens, for anime.js and CSS:
 | Press scale | 0.94 icons, 0.96 buttons, 0.98 cards | How far a press sinks |
 | Distance | 24 px | How far things slide in |
 | Stagger | 30 ms, at most 6 items | A group arriving together |
-| Scroll smoothing | `sync: 0.25` | How far the scroll story trails the scroll before it settles |
-| Hand-off | rises 48, shrinks to 65% | Home's big logo going under the bar |
-| Tour | 96% scale; reading line at 72% of the window (50% on a wide screen); a part at least 55% of the window tall (70% wide), 30% more after the last | The pinned tour |
+| Scroll smoothing | `sync: 0.12` | How far a scene glides after the scroll before it settles |
+| Stage | the window's height under the bar (`--stage-h`) | One scene of Home's story |
+| Story length | 6.4 stages (`--story-length`); it holds for 5.4 | How long the story's stage stays put; each part gets a stage of scroll and each change most of one |
+| Scene scale | 90% (`--scene-scale`) | A piece waiting to come in |
 
 **Rules, the app's own:**
 - Only position, scale and opacity: no blur and nothing that redraws the whole page every frame.
 - **Reduce motion** (`prefers-reduced-motion: reduce`) makes everything instant. A hook reads it once, and every anime.js call goes through one helper that respects it.
 - Motion never delays a click, and nothing loops or moves on its own after it settles.
-- Where it's used (the scroll story I picked in stage 1, [section 15](#what-i-picked)):
-  - **The logo hand-off** (Home, phone and tablet): as I scroll, the vertical logo rises 48 and shrinks to 65% while it fades, and the bar's horizontal logo fades in. It's tied to the scroll, so scrolling back reverses it.
-  - **The pinned tour** (Home's What it does): one screenshot column stays put (`position: sticky`) while the four parts scroll past, and the shot swaps to match the part on the reading line: the leaving shot slides up 24 and fades, the next one comes up from 24 below, scaling from 96%. On a wide screen the first view's Windows Overview is the tour's first shot.
-  - Both use anime.js 4's `onScroll()` with `sync: 0.25`, so they trail the scroll a little and settle. The page itself always scrolls natively: no scroll-jacking and no smooth-scroll library.
-  - **The closing Download card** rises 24 and settles on `spring`, once.
-  - Sections sliding in 24 as they scroll into view, staggered, once; buttons sinking on press; disclosures growing open. Nothing else. (The version roll is gone: layer 3 can't verify a newer release's files, so it never swaps the version in place.)
-- With reduced motion, without JavaScript, or in a window under 560 tall (large text), Home is the plain stacked page: each part has its own screenshot under it, nothing is pinned and nothing moves.
+- Where it's used (Home's scenes, from the 20 Dec 2026 redesign in [section 16](#16-decision-log)):
+  - **The story** holds one stage still under the bar (`position: sticky`) for 5.4 stages of scroll. On a wide screen the first view's Windows window grows to fill the screen while the words and the phone leave, holds, then moves aside for What it does, its edge past the window cut off. Its screen changes Overview, Money, Debts, Groups, Life as the parts change, a crossfade, so it looks like the app in use. Under the four part names, a bar per part fills as I scroll through it; when it's full, the next part comes, so I can see how much scrolling is left. On a phone or tablet the phone rises under the words and its screen changes the same way, and the bar's logo fades in as the big one leaves.
+  - **The sections under it** (the other platform, How your records are kept) come together while they scroll in: headings rise 48, pictures rise 96 from 90% scale, and the three phones fan out from the middle one. Each is whole when its top reaches the bar.
+  - **No snap:** the page always scrolls freely. Snapping jumped a whole scene in a fraction of a second, so the changes looked rushed, and Chrome pulled short scrolls back.
+  - Every scene uses anime.js 4's `onScroll()` with `sync: 0.12`, so it glides after the scroll and settles, and scrolling back reverses it.
+  - **The closing scene** comes together the same way: the download and my note on one side, and on the other a Windows window and a phone rising out of the card's edge (whole screenshots, cut by the card).
+  - **Turning the page:** a link to another page swipes with the browser's view transitions. The old page slides 96 and fades out (`exit-medium`, `exit`), the new one slides in from 96 on the other side (`long`, `enter`), and the bar stays put. To a page further along the bar (Home, Download, What's new, Privacy) it swipes left; back to an earlier one, right. Browsers without view transitions change the page at once.
+  - Buttons sinking on press; disclosures growing open. Nothing else. (The version roll is gone: layer 3 can't verify a newer release's files, so it never swaps the version in place.)
+  - Screenshots are laid out at the largest size they reach and only ever scaled down, so they stay sharp.
+- With reduced motion, without JavaScript, or in a window under 560 tall (large text), Home is the plain stacked page: each part with its own whole screenshot, nothing moving.
 
 **How it's built (stage 4):**
 - The values are in `tokens.css`, the table's new rows included. `src/motion.ts` is the one helper: it reads them, and it's the only file that imports anime.js.
-- The head script adds `motion` to `<html>` before the first paint when motion may run, so Home is laid out for the scroll story from the start instead of jumping after it loads. `home.module.css` only pins the tour while that class is there.
+- The head script adds `motion` to `<html>` before the first paint when motion may run, so Home is laid out for its scenes from the start instead of jumping after it loads. `home.module.css` only pins the stage while that class is there.
 - The helper runs inside an anime.js scope that watches reduced motion, the 560 height and the 1000 width. When one changes, it reverts everything and starts again, or stops and takes the class off.
-- `src/routes/home-motion.ts` says what moves: the hand-off and the tour are timelines tied to the scroll with `onScroll`; the tour's is measured from where the parts sit, and built again when the layout changes size. Sections slide in once with `onScroll` too, and anything already on screen is never hidden.
+- `src/routes/home-motion.ts` says what moves: the story and each section are timelines tied to the scroll with `onScroll`, measured from the page and built again when the layout changes size.
 
 ### Icons, logos and images
 
@@ -348,7 +352,7 @@ The app's motion tokens, for anime.js and CSS:
   - Windows (light and dark): `windows-{light,dark}-{overview,money,debts,history,life,shared}.png` and `windows-light-getting-started.png`.
 
   Home uses 18 of them (Money, Debts, Groups and Life on both platforms, and the Windows Overview, each in light and dark), picked by the page's theme, each with alt text that says what's on screen.
-- **How screenshots reach the page:** `scripts/fetch-screenshots.mjs` fetches them from salapiya-app at the checked release's tag and converts each to AVIF and WebP with sharp: phone shots at most 720 wide, Windows at most 1440. The list and the alt text live in `src/content/screenshots.json`, which also keeps the git blob SHA of each image the alt text was written from. When salapiya-app retakes a screenshot, the build prints a warning so I check the alt text against the new image; it doesn't fail, so a release still rebuilds the site.
+- **How screenshots reach the page:** `scripts/fetch-screenshots.mjs` fetches them from salapiya-app at the checked release's tag and converts each to AVIF (quality 72) and WebP (quality 90) with sharp, at their full size: today 824 wide on a phone and 2160 on Windows (the limits are 1080 and 2160). Smaller and lower-quality files blurred the app's text once Home showed the window large. The list and the alt text live in `src/content/screenshots.json`, which also keeps the git blob SHA of each image the alt text was written from. When salapiya-app retakes a screenshot, the build prints a warning so I check the alt text against the new image; it doesn't fail, so a release still rebuilds the site.
 
 ## 9. Words
 
@@ -361,79 +365,80 @@ The app's glossary (DESIGN_SYSTEM §7) applies to the site's text too:
 - The download button says **Download for Windows** or **Download for Android**, never "Get it free now".
 - **Sizes** are decimal: 1 MB is 1,000,000 bytes, one decimal place ("102.7 MB"), as Android's Files app and GitHub's release page show them.
 - **Hashes** are called the "SHA-256 fingerprint", in a fold, as the app calls a checksum a Fingerprint under View details.
+- **Sounds like me, not a report.** Short sentences, "I" where it's me and "you" for the reader. No page describing itself ("a plain description of…"), no colon lists in a sentence, no "X, not Y" turns, no slogans.
 
 ### Page text
 
 I drafted this in stage 1, with 0.9.0's figures. Versions, sizes, dates and hashes come from `release.json` when the site builds; ‹…› marks those. Every page has the shared parts at the end.
 
 **Home** (`/`)
-- Title: "Salapiya: Your money, on your terms." Description: "Salapiya keeps track of your money, your debts, the bills you share and your week, on your device first. For Windows and Android."
-- Headline: "Keep track of your money, debts and groups."
-- Line: "Salapiya keeps the record of money that moves elsewhere, with your groceries, tasks and calendar beside it. On your device first."
+- Title: "Salapiya: Your money, on your terms." Description: "Track your money, your debts and the bills you split with friends. Free for Windows and Android, and your records stay on your device."
+- The logo's mark (the flower, from `salapiya_mark.svg`), small at 64 px, then a small pill: "Free for Windows and Android".
+- Heading: "Salapiya keeps track of your money, your debts and the bills you split.", with "Salapiya" in purple. Then: "Your groceries, tasks and calendar are in the same app. Everything stays on your device until you connect Google."
 - Windows: **Download for Windows**, then "Version ‹0.9.0› · ‹18.1 MB› · Windows 11, 64-bit".
-- Android: **Download for Android**, then "Version ‹0.9.0› · ‹102.7 MB›", and the link "Smaller file for most recent phones · ‹37.6 MB›".
-- iPhone, iPad and Mac: "Salapiya isn't on iPhone or Mac yet. It's planned. For now it runs on Windows and Android."
+- Android: **Download for Android**, then "Version ‹0.9.0› · ‹102.7 MB›", and the link "Smaller file for newer phones · ‹37.6 MB›".
+- iPhone, iPad and Mac: "There's no iPhone or Mac version yet, but I plan to make one. For now, Salapiya runs on Windows and Android."
 - Anything else, and without JavaScript: both buttons, no main one.
 - Under the buttons: "Other downloads" and "New in ‹0.9.0›".
-- What it does (eyebrow), "Four parts, one place":
-  - **Money:** "Log what you spend and earn across your bank, wallets and cash, and see your Available money at a glance. Cards and pay-later accounts sit in Credit & Installments."
-  - **Debts:** "Add the debts you already have and log each payment you make. See What you owe, and every payment on its date."
-  - **Groups:** "Split a bill with friends or a household and track who owes whom. Salapiya keeps the record; the money moves elsewhere."
-  - **Life:** "Groceries, tasks, meals and your calendar, right beside your money."
-- **On Windows too** (on a phone): "The same app on your PC. Connect Google and your phone and PC stay in step." **On your phone too** (on a wide screen): "The same app on Android. Connect Google and your phone and PC stay in step."
-- **How your records are kept:** "No account needed to start, and nothing to sign up for."
-  - **On your device first:** "Everything you add is saved on this device. No account or internet needed."
-  - **Encrypted:** "Your records are stored encrypted, and App lock adds a PIN, fingerprint or Windows Hello."
-  - **Works offline:** "Log and look things up with no connection at all."
-  - **Syncs only if you connect Google:** "Connect Google to keep your phone and PC in step, and to use Groups. Until then, nothing syncs."
+- What it does (eyebrow), "What I keep track of with it":
+  - **Money:** "Log what you spend and earn from your bank, wallets and cash, and Salapiya shows your Available money. Credit cards and pay-later plans go in Credit & Installments."
+  - **Debts:** "Add the debts you already have and log each payment as you make it. What you owe goes down with every payment, and you can see when the next one is due."
+  - **Groups:** "Split a bill with friends or your household and keep track of who owes whom. Everyone still pays the usual way. Salapiya only keeps the record."
+  - **Life:** "Your grocery list, tasks, meal plans and calendar live here too, in the same app as your money."
+- **On Windows too** (on a phone): "It's the same app on your PC. Connect Google and what you log on one shows up on the other." **On your phone too** (on a wide screen): "It's the same app on Android. Connect Google and what you log on one shows up on the other."
+- **How your records are kept:** "You don't need an account to start."
+  - **Saved on your device:** "Everything you add is saved on your phone or PC. You don't need an account."
+  - **Encrypted:** "Salapiya stores your records encrypted. Turn on App lock to open it with a PIN, your fingerprint or Windows Hello."
+  - **Works offline:** "You can log and look things up with no internet."
+  - **Syncs only if you connect Google:** "Connect Google to sync your phone and PC and to use Groups. Until you do, your records never leave your device."
   - Link: "How Salapiya handles your records" (to Privacy).
-- **Download Salapiya** (the closing card): the same button and caption as the first view, "Other downloads", and "Free, with no ads and no account needed."
-- My own line, first person, under the card: "I built Salapiya to keep my money, my debts and the bills I share in one place, on my own phone and PC." It's signed "RAbnza, who builds Salapiya".
+- **Download Salapiya** (the closing card): "For Windows and Android", the same button and caption as the first view, "Other downloads", "It's free, with no ads and no account to make.", and my note, beside the Windows Money screen and the phone's Life screen.
+- My own line, first person, in the card: "I built Salapiya to keep my money, my debts and the bills I share in one place, on my own phone and PC." It's signed "RAbnza, who made Salapiya".
 - Screenshot alt text says what's on screen, for example "Money on a phone: Available money of ₱29,300.75 and a list of accounts". Each is written in stage 3 from the screenshot itself.
 
 **Download** (`/download`)
-- Title: "Download Salapiya". Description: "Download Salapiya ‹0.9.0› for Windows or Android, with install help and each file's SHA-256."
+- Title: "Download Salapiya". Description: "Download Salapiya ‹0.9.0› for Windows or Android, and see how to install it."
 - "Version ‹0.9.0› · Published ‹15 Dec 2026›", and the status "Signature checked" (success, with its icon).
-- Fold **What this means:** "This page lists only the files named in the release's signed manifest, checked with the same key Salapiya's own updater uses. If a check fails, the page keeps the last release that passed."
-- **For Android**, "Android 7.0 or later": **Download for Android**; "Universal APK · ‹102.7 MB› · works on every phone. Not sure? Take this one."; the link "Smaller, for most recent phones: arm64 APK · ‹37.6 MB›".
+- Fold **What this means:** "Every release comes with a signed list of its files. This page checks that list with the same key the app's updater uses, and only links files that are on it. If a new release ever fails the check, the page stays on the last one that passed."
+- **For Android**, "Android 7.0 or later": **Download for Android**; "Universal APK · ‹102.7 MB›. It works on every phone, so pick this one if you're not sure."; the link "Smaller arm64 APK for newer phones · ‹37.6 MB›".
 - **For Windows**, "Windows 11, 64-bit (x64)": **Download for Windows**; "Setup · ‹18.1 MB›".
-- **For iPhone and Mac**, "Not yet": "Salapiya isn't on iPhone or Mac yet. It's planned. Below are the files for Windows and Android, if you'd like it on another device."
+- **For iPhone and Mac**, "Not yet": "There's no iPhone or Mac version yet, but I plan to make one. If you also have a Windows PC or an Android phone, the files for those are below."
 - **Other downloads**, one row each:
   - "Windows setup (x64)": "Windows 11, 64-bit · ‹18.1 MB›";
   - "Android, universal APK": "Every phone, Android 7.0 or later · ‹102.7 MB›";
-  - "Android, arm64 APK": "Smaller, for most recent phones · ‹37.6 MB›";
+  - "Android, arm64 APK": "Smaller, for newer phones · ‹37.6 MB›";
   - each with a **Download** button (its label for screen readers names the file and size) and the fold "SHA-256 fingerprint".
-- The notice, when the visitor isn't on iPhone or Mac: "iPhone and Mac: Salapiya isn't there yet. It's planned."
+- The notice, when the visitor isn't on iPhone or Mac: "There's no iPhone or Mac version yet, but I plan to make one."
 - **Installing**, two folds:
-  - **On Windows:** 1. "Open the setup file you downloaded." 2. "Windows may say it protected your PC, with the publisher as Unknown publisher. Choose **More info**, then **Run anyway**." 3. "Follow the setup." Then: "Windows warns because the setup isn't code-signed yet; signing needs a paid certificate. The SHA-256 fingerprint above shows it's the file I published."
+  - **On Windows:** 1. "Open the setup file you downloaded." 2. "Windows may say it protected your PC and list the publisher as unknown. Choose **More info**, then **Run anyway**." 3. "Follow the setup." Then: "Windows warns you because I haven't code-signed the setup yet, which needs a paid certificate. To be sure the file is the one I published, compare its SHA-256 fingerprint with the one above."
   - **On Android:** 1. "Your browser may ask whether to keep the APK. Keep it." 2. "Open the APK from your downloads." 3. "The first time, Android asks to allow installs from this source. Allow it once, then go back." 4. "Play Protect may offer to scan the app. Let it scan, or choose **Install without scanning**." Then: "Salapiya isn't on the Play Store yet, so Android checks with you first."
-- **Updating:** "From 0.8.0 on, Salapiya checks for a new version once a day and offers it inside the app. It only offers an update whose signature checks out."
+- **Updating:** "Since 0.8.0, Salapiya checks for a new version once a day and offers it inside the app. It only offers an update if its signature checks out."
 - **Checking a file by hand:** "Each file's SHA-256 fingerprint is listed above and in SHA256SUMS.txt on the release. On Windows, in PowerShell:" `Get-FileHash -Algorithm SHA256 .\‹Salapiya-0.9.0-windows-x64-setup.exe›` "The result should match the fingerprint above."
 - Link: "All releases on GitHub".
-- Layer 3's notice ([section 4](#4-staying-current-like-the-apps-updater)): "Salapiya ‹version› is out. This page catches up in a few minutes; until then it's on GitHub."
+- Layer 3's notice ([section 4](#4-staying-current-like-the-apps-updater)): "Salapiya ‹version› is out. This page will show it in a few minutes. Until then, you can get it on GitHub."
 
 **What's new** (`/whats-new`)
-- Title: "What's new". Line: "Every version's notes, newest first: the same text Salapiya shows after an update."
+- Title: "What's new". Line: "What changed in each version, newest first. It's the same text the app shows you after an update."
 - Each version: "‹0.9.0› · ‹15 Dec 2026›" as its heading, then that version's notes file as written, its `##` headings as section titles.
 - With four versions or fewer, every version is shown in full. From five on, the newest is open and each older one sits in a fold with its heading as the label.
 - At the end: "Versions before ‹0.8.0› have their notes on GitHub." with the link "Older releases on GitHub". The version is the oldest one with a notes file.
 
 **Privacy** (`/privacy`)
-- Title: "Privacy". Line: "A plain description of what happens to your records, not legal text. I wrote it from Salapiya's own design docs, so it matches the app at ‹0.9.0›."
+- Title: "Privacy". Line: "Where your records are kept and who can see them. This is how Salapiya ‹0.9.0› works."
 - **On your device:** "Everything you add is saved on your device, in Salapiya's own database. The database is encrypted, and its key is kept in your device's secure storage. You don't need an account or the internet to use Money, Debts or Life."
-- **If you connect Google:** "Connecting a Google account turns on sync. Your records are then uploaded to Salapiya's sync services, Supabase with PowerSync, so your phone and PC stay in step and Groups work. They're encrypted on the way and where they're stored, but not end to end: the people who run those services, me included, could technically reach them. The app says so too." "People in a group see that group's bills and payments, never your private records." "Salapiya never asks for bank passwords, wallet PINs or full card numbers."
-- **Backups:** "A backup is a file you make yourself, in Settings › Backup & Recovery. It holds your Money and Life records and their history, your lists, saved drafts, settings and profile picture. It doesn't hold your files' contents, your sign-ins or your notification choices." "A backup is encrypted with a recovery secret that only you keep. Without the secret nobody can open it, me included, so keep the backup and the secret in separate places." (From 0.9.0's Backup & Recovery and Help, and I confirmed the lost-secret line.)
-- **App lock:** "App lock's PIN never leaves your device. Salapiya keeps only a salted hash of it, never the PIN itself, and the PIN is never in a backup or synced."
-- **This website:** "The website collects nothing: no cookies, no analytics, no trackers. It remembers your Light or Dark choice in your browser's own storage, and that never leaves your browser." "The downloads come from GitHub, where the releases live, and each visit asks GitHub's public API once whether there's a newer version. GitHub sees those requests as it sees any visit."
-- "Questions? Open an issue on GitHub." with the link to salapiya-app's issues ("Open an issue on GitHub" is the link).
+- **If you connect Google:** "Connecting a Google account turns on sync. Your records are then copied to the services Salapiya syncs through, Supabase and PowerSync, so your phone and PC match and Groups work. They're encrypted in transit and in storage, but not end to end. That means the people who run those services, including me, could technically get to them. The app tells you this too." "People in a group see that group's bills and payments. They never see your own records." "Salapiya never asks for bank passwords, wallet PINs or full card numbers."
+- **Backups:** "A backup is a file you make yourself, in Settings › Backup & Recovery. It holds your Money and Life records and their history, your lists, saved drafts, settings and profile picture. It doesn't hold your files' contents, your sign-ins or your notification choices." "A backup is encrypted with a recovery secret that only you keep. Without the secret nobody can open it, not even me. Keep the backup and the secret in separate places." (From 0.9.0's Backup & Recovery and Help, and I confirmed the lost-secret line.)
+- **App lock:** "App lock's PIN never leaves your device. Salapiya only keeps a salted hash of it, and the PIN is never put in a backup or synced."
+- **This website:** "This website doesn't use cookies, analytics or trackers. If you pick Light or Dark, it remembers that in your browser's own storage, and it stays there." "The download files are hosted on GitHub. Each visit also asks GitHub once whether there's a newer version, so GitHub sees that request like any other visit."
+- "Have a question?" with the link "Open an issue on GitHub", to salapiya-app's issues.
 
 **404**
-- Title and heading: "This page isn't here". Line: "The link may be old or mistyped." Two buttons, centred: **Download Salapiya** (the primary one) and **Go to Home**.
+- Title and heading: "This page doesn't exist". Line: "The link might be old, or there's a typo in it." Two buttons, centred: **Download Salapiya** (the primary one) and **Go to Home**.
 
 **Shared parts**
 - Bar: the horizontal logo (alt "Salapiya, home"), "Download", "What's new", "Privacy"; on a phone they fold behind "Menu". The theme switch reads "System", "Light" or "Dark", with the label "Theme: ‹System›. Change theme".
 - "Skip to content" as the first link.
-- Footer: "Download", "What's new", "Privacy", "Source on GitHub", "All releases"; then "Salapiya tracks money that moves elsewhere. It never holds, sends or lends money.", "This website collects nothing: no cookies, no analytics." and "Made by RAbnza", the name linking to my GitHub profile, `https://github.com/RAbnza`.
+- Footer: a band of its own. Left: the horizontal logo (linking Home) and "Salapiya only keeps track. It never holds, sends or lends money." Right, two columns: **Site** ("Download", "What's new", "Privacy") and **On GitHub** ("Source code", "All releases", "Report a problem"). Underneath: "Made by RAbnza", the name linking to my GitHub profile, `https://github.com/RAbnza`, and "This site has no cookies and no analytics."
 
 ## 10. Changes in salapiya-app
 
@@ -613,3 +618,18 @@ Download Salapiya · Version 0.9.0 · Published 15 Dec 2026 · ✓ Signature che
 | 19 Dec 2026 | anime.js stays on 4 (4.5.0) though 5 is out. What's new reads the notes files with its own few lines, not a markdown package. |
 | 19 Dec 2026 | The head script adds `motion` to `<html>` when motion may run, so Home is laid out for the scroll story from the first paint. The scroll story's geometry (sync, hand-off, tour scale, reading line, part heights) joins the motion tokens in `tokens.css`. |
 | 19 Dec 2026 | The 404 is a `*` route, prerendered as `/404` and moved to `404.html` in `react-router.config.ts`'s `buildEnd`. |
+| 20 Dec 2026 | A redesign after looking at stage 4: the screenshots took over Home (whole Windows shots too small to read, phone shots two screens tall), the sections ran together on one grey background, the spacing was uneven (half an empty screen under the first view on a wide monitor), and the scroll story felt like a template. |
+| 20 Dec 2026 | Direction: product in focus. Fewer, larger, readable pieces of the app; full-width bands that alternate canvas and surface; bigger headings and one spacing scale for sections. Every section stays. |
+| 20 Dec 2026 | Screenshots: cropped details. Each part shows the one card that matters, cropped from the real screenshot at the build and shown large enough to read; the first view keeps one whole Windows shot. |
+| 20 Dec 2026 | Motion: grand, scroll-driven scenes with anime.js. Home is a few full-screen scenes; each holds still while the scroll drives its sequence, and the page snaps to the next scene with CSS scroll snap (the browser's own scrolling, never scroll-jacking). The first view's moment zooms into the Windows Overview's Available money card, which becomes the Money scene. Reduced motion, no JavaScript and short windows keep a stacked page. This replaces the stage 1 scroll story. |
+| 20 Dec 2026 | After the mockup of those picks I dropped the crops and the zoom. Every part looked the same (a card and a phone crop, each showing the same numbers), and blowing up small crops blurred them. Instead: **one window, in use.** One big Windows window holds still while I scroll, and its screen changes Overview, Money, Debts, Groups, Life; the sidebar is the same in every screenshot, so it looks like the app being used. The phone does the same on a phone. Screenshots are only ever shown at their own size or smaller. |
+| 20 Dec 2026 | Opening move: **the window grows to fill the screen**, from beside the headline, then moves aside for the four parts. It replaces the zoom into Available money. |
+| 20 Dec 2026 | I built this straight into the site instead of a second mockup, and checked it with screenshots of the built pages. Screenshots are now converted at their full size and higher quality. |
+| 20 Dec 2026 | Smoother scrolling. The scenes glide longer after the scroll (`sync` 0.25 to 0.12), every change gets most of a stage of scroll, and a bar under each part's name fills as I scroll through it, so I can see how far the next part is. The snap is gone: it jumped whole scenes at once, which made the changes look rushed, and Chrome pulled short scrolls back. |
+| 20 Dec 2026 | The closing card was too plain (centred text on a flat tint). It's now a scene like the others: two columns, the download and my note left-aligned on one side, a Windows window and a phone rising out of the card's edge on the other. The card no longer settles on the spring; it comes together with the scroll. |
+| 20 Dec 2026 | Page changes swipe instead of cutting: view transitions on every link between pages, left when going further along the bar, right when going back, with the bar held still. Reduced motion turns them off. |
+| 20 Dec 2026 | Home's first view on a wide screen was plain. **The name leads** now: the horizontal logo, with the app's tagline in it, is the heading; the phone keeps the stacked logo. The old headline "Keep track of your money, debts and groups." became a shorter line under it. |
+| 20 Dec 2026 | The footer was a row of underlined links. It's now **a band with the logo and two link columns** (Site, On GitHub), with "Made by RAbnza" and the no-cookies line underneath. |
+| 20 Dec 2026 | Every page's text rewritten in my own plain voice, because parts read like an AI wrote them. The rule is in section 9. |
+| 20 Dec 2026 | The big logo in the first view didn't look good and the bold text was too large on both phone and Windows. Now **the name is in the sentence**: a small "Free for Windows and Android" pill, then one smaller heading (24 px on a phone, 36 px from 600 px wide) with "Salapiya" in purple. No logo there, so the bar's logo shows from the start and the logo hand-off is gone. The footer is centred on phones. |
+| 20 Dec 2026 | The logo back in the first view, but small: the mark alone at 64 px above the pill. The stacked logo carries the tagline, which is unreadable at that size, and the name is already in the heading. |

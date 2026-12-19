@@ -1,9 +1,12 @@
 @layer base, ui, components, page;
 
 @layer components {
+  /* A band of its own at the end of every page: the logo and one line left, two link columns
+     right, who made it underneath. */
   .footer {
     margin-top: var(--space-xxxl);
-    padding-block: var(--space-xxl);
+    padding-block: var(--space-xxxl) var(--space-xl);
+    background: var(--surface);
     border-top: var(--hairline) solid var(--divider);
     color: var(--secondary);
     font: var(--body-medium);
@@ -13,20 +16,94 @@
     margin-inline: auto;
     padding-inline: var(--page-gutter);
   }
-  .links {
+  .footer p {
+    margin: 0;
+  }
+  .top {
+    display: grid;
+    gap: var(--space-xxl);
+    padding-bottom: var(--space-xxl);
+  }
+  .about p {
+    max-width: 32ch;
+  }
+  .logo {
+    display: inline-block;
+    margin-bottom: var(--space-lg);
+    border-radius: var(--radius-control);
+  }
+  .logo img {
+    width: var(--logo-footer);
+    height: auto;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xl);
+  }
+  .title {
+    margin-bottom: var(--space-xs);
+  }
+  .columns ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .columns a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--text);
+    font: var(--label-large);
+    text-decoration: none;
+  }
+  .columns a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+  .bottom {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-lg);
-    margin-bottom: var(--space-md);
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-xl);
+    border-top: var(--hairline) solid var(--divider);
   }
-  .links a {
+  .bottom p {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--target);
+  }
+  .bottom a {
     display: inline-flex;
     align-items: center;
     min-height: var(--target);
   }
-  .footer p {
-    max-width: var(--reading-max);
-    margin: 0 0 var(--space-sm);
+
+  /* Phones: everything centred. */
+  @media (width < 700px) {
+    .footer {
+      text-align: center;
+    }
+    .about p {
+      margin-inline: auto;
+    }
+    .bottom {
+      flex-direction: column;
+      justify-content: center;
+    }
+  }
+
+  @media (min-width: 700px) {
+    .top {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+    }
+    .columns {
+      grid-template-columns: repeat(2, auto);
+      column-gap: var(--space-section);
+    }
   }
 
   /* Off screen until it has focus. */

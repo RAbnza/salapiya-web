@@ -6,7 +6,6 @@
 // anime.js's scope reverts everything it made and starts again whenever one of the media
 // queries changes (reduced motion turned on, the window resized past 560 tall or 1000 wide).
 import {
-  animate,
   createScope,
   createTimeline,
   cubicBezier,
@@ -19,8 +18,11 @@ import { MOTION_CLASS, MOTION_MEDIA } from "./head-script";
 
 /** What may move (plan §8): position, scale and opacity, nothing else. */
 export interface Frame {
+  translateX?: number;
   translateY?: number;
   scale?: number;
+  /** Scale across only, for a bar filling from its left edge. */
+  scaleX?: number;
   opacity?: number;
 }
 
@@ -46,12 +48,10 @@ export interface MotionValues {
   stagger: number;
   staggerMax: number;
   sync: number;
-  rise: number;
-  handoffScale: number;
-  tourScale: number;
-  line: string;
-  lineWide: string;
+  storyLength: number;
+  sceneScale: number;
   enter: EasingFunction;
+  exit: EasingFunction;
   move: EasingFunction;
   spring: EasingFunction;
 }
@@ -76,12 +76,10 @@ export function readMotionValues(element: Element = document.documentElement): M
     stagger: num("--stagger"),
     staggerMax: num("--stagger-max"),
     sync: num("--scroll-sync"),
-    rise: num("--handoff-rise"),
-    handoffScale: num("--handoff-scale"),
-    tourScale: num("--tour-scale"),
-    line: raw("--tour-line"),
-    lineWide: raw("--tour-line-wide"),
+    storyLength: num("--story-length"),
+    sceneScale: num("--scene-scale"),
     enter: toEase(raw("--ease-enter")),
+    exit: toEase(raw("--ease-exit")),
     move: toEase(raw("--ease-move")),
     spring: toEase(raw("--ease-spring")),
   };
@@ -101,7 +99,7 @@ const linear: EasingFunction = (t) => t;
 
 function tween(from: Frame, to: Frame) {
   const params: Record<string, [number, number]> = {};
-  for (const key of ["translateY", "scale", "opacity"] as const) {
+  for (const key of ["translateX", "translateY", "scale", "scaleX", "opacity"] as const) {
     const a = from[key];
     const b = to[key];
     if (a !== undefined && b !== undefined) params[key] = [a, b];
@@ -127,11 +125,8 @@ export interface Motion {
     length: number,
     steps: Step[],
   ): () => void;
-  /**
-   * Slides an element up by --distance as it scrolls into view, once. With `spring`, it settles
-   * on the spring easing over --moment. Never hides an element that's already on screen.
-   */
-  arrive(element: HTMLElement, delay: number, spring?: boolean): void;
+  /** Puts elements in a frame at once, before a timeline takes them. Returns its undo. */
+  set(targets: Targets, frame: Frame): () => void;
 }
 
 function motionFor(wide: boolean): Motion {
@@ -140,6 +135,18 @@ function motionFor(wide: boolean): Motion {
     values,
     wide,
     scrub(target, enter, leave, length, steps) {
+      // anime.js only puts an element in its starting frame once the playhead reaches its step,
+      // so until then it would show as it's laid out and jump back when its turn came. Each
+      // element starts in the `from` of its first step instead.
+      const first = new Map<HTMLElement, Step>();
+      for (const step of steps) {
+        const targets = Array.isArray(step.targets) ? step.targets : [step.targets];
+        for (const el of targets as HTMLElement[]) {
+          const seen = first.get(el);
+          if (!seen || step.at < seen.at) first.set(el, step);
+        }
+      }
+      const starts = [...first].map(([el, step]) => utils.set(el, { ...step.from }));
       const observer = onScroll({ target, enter, leave, sync: values.sync });
       const timeline = createTimeline({ autoplay: observer, defaults: { ease: linear } });
       for (const step of steps) {
@@ -154,20 +161,12 @@ function motionFor(wide: boolean): Motion {
       return () => {
         timeline.revert();
         observer.revert();
+        for (const start of starts.reverse()) start.revert();
       };
     },
-    arrive(element, delay, spring = false) {
-      if (element.getBoundingClientRect().top < window.innerHeight) return;
-      utils.set(element, { opacity: 0, translateY: values.distance });
-      animate(element, {
-        opacity: { to: 1, duration: values.long, ease: values.enter },
-        translateY: spring
-          ? { to: 0, duration: values.moment, ease: values.spring }
-          : { to: 0, duration: values.long, ease: values.enter },
-        delay,
-        // Plays when its top passes 90% of the window's height; never pauses or plays again.
-        autoplay: onScroll({ target: element, enter: "90% top", sync: "play", repeat: false }),
-      });
+    set(targets, frame) {
+      const set = utils.set(targets as HTMLElement[], { ...frame });
+      return () => set.revert();
     },
   };
 }

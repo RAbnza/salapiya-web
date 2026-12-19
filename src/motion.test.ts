@@ -49,12 +49,9 @@ describe("the motion values", () => {
       distance: 24,
       stagger: 30,
       staggerMax: 6,
-      sync: 0.25,
-      rise: 48,
-      handoffScale: 0.65,
-      tourScale: 0.96,
-      line: "72%",
-      lineWide: "50%",
+      sync: 0.12,
+      storyLength: 6.4,
+      sceneScale: 0.9,
     });
   });
 

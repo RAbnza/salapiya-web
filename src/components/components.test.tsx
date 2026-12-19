@@ -113,22 +113,25 @@ describe("Footer and skip link", () => {
     expect(me.parentElement?.textContent).toBe("Made by RAbnza");
   });
 
-  it("links the pages, the source and all releases, and says what Salapiya never does", () => {
+  it("links the pages, the source, all releases and issues, and says what Salapiya never does", () => {
     at("/", <Footer />);
     const nav = screen.getByRole("navigation", { name: "Footer" });
     expect(
       within(nav)
         .getAllByRole("link")
         .map((a) => a.textContent),
-    ).toEqual(["Download", "What's new", "Privacy", "Source on GitHub", "All releases"]);
+    ).toEqual([
+      "Download",
+      "What's new",
+      "Privacy",
+      "Source code",
+      "All releases",
+      "Report a problem",
+    ]);
     expect(
-      screen.getByText(
-        "Salapiya tracks money that moves elsewhere. It never holds, sends or lends money.",
-      ),
+      screen.getByText("Salapiya only keeps track. It never holds, sends or lends money."),
     ).toBeTruthy();
-    expect(
-      screen.getByText("This website collects nothing: no cookies, no analytics."),
-    ).toBeTruthy();
+    expect(screen.getByText("This site has no cookies and no analytics.")).toBeTruthy();
   });
 
   it("skips to the content", () => {
@@ -154,7 +157,7 @@ describe("GetSalapiya", () => {
 
   it("offers the smaller arm64 file in the first view", () => {
     at("/", <GetSalapiya release={testRelease} place="hero" />);
-    const small = screen.getByRole("link", { name: /Smaller file for most recent phones/ });
+    const small = screen.getByRole("link", { name: /Smaller file for newer phones/ });
     expect(small.getAttribute("href")).toBe(arm64.url);
     expect(small.textContent).toContain("37.6 MB");
   });
@@ -162,7 +165,9 @@ describe("GetSalapiya", () => {
   it("has the iPhone and Mac note, shown only to them, and the links under the buttons", () => {
     at("/", <GetSalapiya release={testRelease} place="hero" />);
     const note = screen.getByRole("note");
-    expect(note.textContent).toContain("Salapiya isn't on iPhone or Mac yet. It's planned.");
+    expect(note.textContent).toContain(
+      "There's no iPhone or Mac version yet, but I plan to make one.",
+    );
     expect(note.closest("[data-pick]")?.getAttribute("data-pick")).toBe("apple");
     expect(screen.getByRole("link", { name: "Other downloads" }).getAttribute("href")).toBe(
       "/download",
@@ -176,7 +181,9 @@ describe("GetSalapiya", () => {
     at("/", <GetSalapiya release={testRelease} place="card" />);
     expect(screen.queryByRole("link", { name: /Smaller file/ })).toBeNull();
     expect(screen.queryByRole("link", { name: /New in/ })).toBeNull();
-    expect(screen.getByText("Salapiya isn't on iPhone or Mac yet. It's planned.")).toBeTruthy();
+    expect(
+      screen.getByText("There's no iPhone or Mac version yet, but I plan to make one."),
+    ).toBeTruthy();
   });
 
   it("leaves out a platform the release has no file for", () => {

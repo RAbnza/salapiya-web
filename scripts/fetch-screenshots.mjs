@@ -21,8 +21,13 @@ import { REPOSITORY } from "./fetch-release.mjs";
 export const SHOTS_PATH = "docs/screenshots";
 /** The largest screenshot this accepts. Today's are 90 to 340 KB. */
 export const MAX_SHOT = 5 * 1024 * 1024;
-/** Widest image written, per platform: about twice the widest place it's shown. */
-export const MAX_WIDTH = { android: 720, windows: 1440 };
+/**
+ * Widest image written, per platform. Home shows the Windows window up to about 1300 px wide,
+ * so the shots keep their full size (2160 and 824 today): scaling them down blurred the text.
+ */
+export const MAX_WIDTH = { android: 1080, windows: 2160 };
+/** High enough that the app's small text stays crisp. */
+export const QUALITY = { webp: 90, avif: 72 };
 
 /** The file names for each screen in screenshots.json, light and dark (plan §15). */
 export function shotNames(content) {
@@ -54,10 +59,10 @@ export async function convert(name, png) {
   if (!PNG.equals(png.subarray(0, 8))) throw new ShotError(`${name} isn't a PNG.`);
   const platform = name.startsWith("windows-") ? "windows" : "android";
   const image = sharp(png).resize({ width: MAX_WIDTH[platform], withoutEnlargement: true });
-  const { data: webp, info } = await image.clone().webp({ quality: 82 }).toBuffer({
+  const { data: webp, info } = await image.clone().webp({ quality: QUALITY.webp }).toBuffer({
     resolveWithObject: true,
   });
-  const avif = await image.clone().avif({ quality: 55, effort: 2 }).toBuffer();
+  const avif = await image.clone().avif({ quality: QUALITY.avif, effort: 4 }).toBuffer();
   return { avif, webp, width: info.width, height: info.height };
 }
 

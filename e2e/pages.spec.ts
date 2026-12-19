@@ -1,8 +1,10 @@
 // Every page on the built site (plan §13): without JavaScript, per platform, with axe in light,
 // dark and high contrast, and with nothing fetched from anywhere but the site and GitHub. Then
-// Home's motion: reduced motion and short windows keep the stacked page, still.
+// Home's scenes: reduced motion and short windows keep the stacked page, still; otherwise the
+// window grows without blurring, the part bars show how far the next part is, and each scene
+// is whole once it reaches the bar.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import type { Release } from "../src/release";
 
@@ -73,7 +75,7 @@ test.describe("without JavaScript", () => {
   }) => {
     await page.setViewportSize(PHONE);
     await page.goto("/");
-    await expectStacked(page, "phone");
+    await expectStacked(page);
   });
 
   test("/whats-new shows every version's notes, newest first", async ({ page }) => {
@@ -98,7 +100,7 @@ test.describe("without JavaScript", () => {
   test("a missing page answers 404, with the way to Download and Home", async ({ page }) => {
     const response = await page.goto(MISSING);
     expect(response?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page isn't here");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page doesn't exist");
     await expect(page.getByRole("link", { name: "Download Salapiya" })).toHaveAttribute(
       "href",
       "/download",
@@ -122,7 +124,7 @@ test.describe("the main button for each platform", () => {
     test("Home offers the Windows setup", async ({ page }) => {
       await page.goto("/");
       const main = visibleButton(page, "Download for Windows");
-      await expect(main).toHaveCount(2); // the first view and the closing card
+      await expect(main).toHaveCount(2); // the first view and the closing scene
       await expect(main.first()).toHaveAttribute("href", windows.url);
       await expect(visibleButton(page, "Download for Android")).toHaveCount(0);
       await expect(
@@ -137,7 +139,7 @@ test.describe("the main button for each platform", () => {
       await expect(visibleLinks(page, windows.url)).toHaveCount(1);
       await expect(visibleLinks(page, android.url)).toHaveCount(1);
       await expect(visibleLinks(page, androidSmall.url)).toHaveCount(1);
-      await expect(page.getByRole("note")).toContainText("iPhone and Mac");
+      await expect(page.getByRole("note")).toContainText("no iPhone or Mac version yet");
     });
   });
 
@@ -153,7 +155,7 @@ test.describe("the main button for each platform", () => {
       await expect(main.first()).toHaveAttribute("href", android.url);
       await expect(visibleButton(page, "Download for Windows")).toHaveCount(0);
       await expect(
-        page.getByRole("link", { name: /Smaller file for most recent phones/ }),
+        page.getByRole("link", { name: /Smaller file for newer phones/ }),
       ).toHaveAttribute("href", androidSmall.url);
     });
 
@@ -174,7 +176,7 @@ test.describe("the main button for each platform", () => {
     test("Home says it isn't there yet, with no main button", async ({ page }) => {
       await page.goto("/");
       await expect(
-        page.getByText("Salapiya isn't on iPhone or Mac yet. It's planned. For now it runs"),
+        page.getByText("There's no iPhone or Mac version yet, but I plan to make one. For now"),
       ).toBeVisible();
       await expect(visibleButton(page, "Download for Android")).toHaveCount(0);
       await expect(visibleButton(page, "Download for Windows")).toHaveCount(0);
@@ -303,13 +305,11 @@ test.describe("requests", () => {
   });
 });
 
-/** Home as the stacked page: no `motion` class, no pinned column, each part's own screenshot. */
-async function expectStacked(page: Page, size: "phone" | "wide") {
+/** Home as the stacked page: no `motion` class, no pinned phone, each part's own screenshot. */
+async function expectStacked(page: Page) {
   await expect(page.locator("html")).not.toHaveClass(/(^|\s)motion(\s|$)/);
-  await expect(page.locator("[data-layers]").first()).toBeHidden();
-  const own = page.locator("[data-tour-anchor=part] img:visible");
-  await expect(own).toHaveCount(4);
-  if (size === "phone") await expect(page.locator("[data-handoff] img:visible")).toHaveCount(1);
+  await expect(page.locator("[data-device]")).toBeHidden();
+  await expect(page.locator("[data-part] img:visible")).toHaveCount(4);
 }
 
 /** Walks to the end of the page and back, the way a reader would. */
@@ -323,6 +323,14 @@ async function scrollThrough(page: Page) {
   });
 }
 
+/** Scrolls the story to `stages` screens past its start. */
+async function scrollStory(page: Page, stages: number) {
+  await page.evaluate((k) => {
+    const bar = document.querySelector("header")?.offsetHeight ?? 0;
+    window.scrollTo(0, Math.round(k * (window.innerHeight - bar)));
+  }, stages);
+}
+
 /** Elements anything has moved or faded: an inline transform or opacity. */
 const moved = (page: Page) =>
   page.evaluate(() =>
@@ -330,6 +338,8 @@ const moved = (page: Page) =>
       .filter((el) => el.style.transform || el.style.opacity)
       .map((el) => el.outerHTML.slice(0, 80)),
   );
+
+const opacityOf = (locator: Locator) => locator.evaluate((el) => getComputedStyle(el).opacity);
 
 test.describe("Home's motion", () => {
   test.describe("with reduced motion", () => {
@@ -344,7 +354,7 @@ test.describe("Home's motion", () => {
         await page.goto("/", { waitUntil: "networkidle" });
         await scrollThrough(page);
         await page.waitForTimeout(500);
-        await expectStacked(page, size);
+        await expectStacked(page);
         expect(await moved(page)).toEqual([]);
         // The bar's logo is there from the start.
         await expect(page.locator("header img:visible")).toHaveCSS("opacity", "1");
@@ -357,51 +367,170 @@ test.describe("Home's motion", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     await scrollThrough(page);
     await page.waitForTimeout(500);
-    await expectStacked(page, "wide");
+    await expectStacked(page);
     expect(await moved(page)).toEqual([]);
   });
 
-  test("otherwise the tour is pinned and its shot follows the part being read", async ({
+  test("the first view's links take the clicks, not the tour waiting unseen under them", async ({
     page,
   }) => {
+    for (const viewport of [PHONE, WIDE]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/", { waitUntil: "networkidle" });
+      const covered = await page.locator("[data-intro] a:visible").evaluateAll((links) =>
+        links
+          .filter((a) => {
+            const box = a.getBoundingClientRect();
+            const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+            return !a.contains(hit);
+          })
+          .map((a) => a.textContent),
+      );
+      expect(covered).toEqual([]);
+    }
+    await page.getByRole("link", { name: /^New in / }).click();
+    await expect(page).toHaveURL(/\/whats-new$/);
+  });
+
+  test("Home scrolls freely: a short scroll is never pulled back", async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveCSS("scroll-snap-type", "none");
+    await page.mouse.move(WIDE.width / 2, WIDE.height / 2);
+    await page.mouse.wheel(0, 150);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(150);
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => window.scrollY)).toBe(150);
+  });
+
+  test("on a phone, the phone rises and its screen follows the part", async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator("html")).toHaveClass(/(^|\s)motion(\s|$)/);
-    const layers = page.locator('[data-layers="phone"] > *');
-    await expect(layers.first()).toBeVisible();
-    await expect(page.locator("[data-tour-anchor=part] img:visible")).toHaveCount(0);
-    // The bar's logo waits for the hand-off.
-    await expect(page.locator("header img:visible")).toHaveCSS("opacity", "0");
-
-    const opacity = (i: number) => layers.nth(i).evaluate((el) => getComputedStyle(el).opacity);
-    // Debts on the reading line: its shot is the one showing.
-    await page
-      .locator("[data-tour-anchor=part]")
-      .nth(1)
-      .evaluate((el) => {
-        const box = el.getBoundingClientRect();
-        window.scrollTo(0, window.scrollY + box.top + box.height / 2 - window.innerHeight * 0.72);
-      });
-    await expect.poll(() => opacity(1), { timeout: 5000 }).toBe("1");
-    expect(await opacity(0)).toBe("0");
+    const screens = page.locator("[data-device] > *");
+    await expect(page.locator("[data-device]")).toBeVisible();
+    await expect(page.locator("[data-part] img:visible")).toHaveCount(0);
+    // The bar's logo is there from the start: the first view has no logo of its own.
     await expect(page.locator("header img:visible")).toHaveCSS("opacity", "1");
 
+    // Debts, where the page settles: its screen is the one on top.
+    await scrollStory(page, 3.05);
+    await expect.poll(() => opacityOf(screens.nth(1)), { timeout: 5000 }).toBe("1");
+    expect(await opacityOf(screens.nth(2))).toBe("0");
+
+    // Debts' bar is part full, Money's full and Life's empty: how far the next part is.
+    const fill = (i: number) =>
+      page
+        .locator("[data-step-fill]")
+        .nth(i)
+        .evaluate((el) => el.getBoundingClientRect().width / (el.parentElement?.clientWidth ?? 1));
+    await expect.poll(() => fill(0), { timeout: 5000 }).toBeGreaterThan(0.99);
+    await expect.poll(() => fill(1), { timeout: 5000 }).toBeGreaterThan(0.5);
+    expect(await fill(1)).toBeLessThan(0.99);
+    expect(await fill(3)).toBeLessThan(0.01);
+
     // Scrolling back reverses it.
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect.poll(() => opacity(0), { timeout: 5000 }).toBe("1");
+    await scrollStory(page, 0);
+    await expect.poll(() => opacityOf(screens.nth(1)), { timeout: 5000 }).toBe("0");
   });
 
-  test("the sections under it arrive once and stay", async ({ page }) => {
-    await page.setViewportSize(PHONE);
+  test("wide, the window grows from the first view and is never shown past its own size", async ({
+    page,
+  }) => {
+    await page.setViewportSize(WIDE);
     await page.goto("/", { waitUntil: "networkidle" });
-    await scrollThrough(page);
-    await page.waitForTimeout(2000);
-    const unsettled = await page.evaluate(
-      () =>
-        [...document.querySelectorAll<HTMLElement>("[data-arrive]")]
-          .filter((el) => el.getClientRects().length > 0)
-          .filter((el) => getComputedStyle(el).opacity !== "1").length,
+    const win = page.locator("[data-window]");
+    const art = await page.locator("[data-hero-art]").boundingBox();
+    const width = async () => (await win.boundingBox())?.width ?? 0;
+    expect(Math.abs((await width()) - (art?.width ?? 0))).toBeLessThan(2);
+
+    await scrollStory(page, 1);
+    await expect.poll(width, { timeout: 5000 }).toBeGreaterThan((art?.width ?? 0) * 1.4);
+    // Every screenshot on screen is drawn at its own size or smaller, so it stays sharp.
+    const upscaled = await page.evaluate(() =>
+      [...document.querySelectorAll("img")]
+        .filter((img) => img.complete && img.naturalWidth > 0 && img.getClientRects().length > 0)
+        .filter((img) => img.getBoundingClientRect().width > img.naturalWidth + 1)
+        .map((img) => img.currentSrc),
     );
-    expect(unsettled).toBe(0);
+    expect(upscaled).toEqual([]);
+
+    // Groups: the window has moved aside and shows Groups.
+    await scrollStory(page, 4.05);
+    const screens = page.locator("[data-window] > *");
+    await expect.poll(() => opacityOf(screens.nth(3)), { timeout: 5000 }).toBe("1");
+    expect(await opacityOf(screens.nth(4))).toBe("0");
+  });
+
+  test("each section under it waits hidden from the first load, so nothing shows then replays", async ({
+    page,
+  }) => {
+    for (const viewport of [PHONE, WIDE]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/", { waitUntil: "networkidle" });
+      const visible = await page.locator("[data-scene]:visible").evaluateAll((scenes) =>
+        scenes.flatMap((scene) =>
+          [...scene.querySelectorAll<HTMLElement>("[data-scene-head], [data-gallery] > *")]
+            .filter((item) => item.getClientRects().length > 0)
+            .filter((item) => getComputedStyle(item).opacity !== "0")
+            .map((item) => item.outerHTML.slice(0, 80)),
+        ),
+      );
+      expect(visible).toEqual([]);
+    }
+  });
+
+  test("each section under it is whole once it reaches the bar", async ({ page }) => {
+    for (const viewport of [PHONE, WIDE]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/", { waitUntil: "networkidle" });
+      const scenes = page.locator("[data-scene]:visible");
+      for (let i = 0; i < (await scenes.count()); i++) {
+        await scenes.nth(i).evaluate((el) => {
+          const bar = document.querySelector("header")?.offsetHeight ?? 0;
+          window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - bar);
+        });
+        await expect
+          .poll(
+            () =>
+              scenes
+                .nth(i)
+                .evaluate((el) =>
+                  [...el.querySelectorAll<HTMLElement>("[data-scene-head], [data-gallery] > *")]
+                    .filter((item) => item.getClientRects().length > 0)
+                    .every((item) => getComputedStyle(item).opacity === "1"),
+                ),
+            { timeout: 5000 },
+          )
+          .toBe(true);
+      }
+    }
+  });
+});
+
+test.describe("turning the page", () => {
+  test("a link to another page swipes, forward or back by the bar's order", async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    await page.goto("/download", { waitUntil: "networkidle" });
+    // Count the view transitions the links start.
+    await page.evaluate(() => {
+      const counted = window as unknown as { turns: number };
+      counted.turns = 0;
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = ((update: ViewTransitionUpdateCallback) => {
+        counted.turns++;
+        return start(update);
+      }) as typeof document.startViewTransition;
+    });
+    const nav = page.locator("nav[aria-label=Main]:visible");
+
+    await nav.getByRole("link", { name: "What's new" }).click();
+    await expect(page).toHaveURL(/\/whats-new$/);
+    await expect(page.locator("html")).toHaveAttribute("data-turn", "forward");
+
+    await nav.getByRole("link", { name: "Download" }).click();
+    await expect(page).toHaveURL(/\/download$/);
+    await expect(page.locator("html")).toHaveAttribute("data-turn", "back");
+    expect(await page.evaluate(() => (window as unknown as { turns: number }).turns)).toBe(2);
   });
 });

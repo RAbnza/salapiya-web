@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import type { Route } from "./+types/root";
 import geistUrl from "./assets/fonts/Geist-Variable.woff2?url";
-import { Bar } from "./components/Bar";
+import { Bar, NAV } from "./components/Bar";
 import { Footer, SkipLink } from "./components/Footer";
 import { HEAD_SCRIPT } from "./head-script";
 import baseHref from "./styles/base.css?url";
@@ -41,7 +41,26 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
+/** The pages in the bar's order, Home first. Any other page (the 404) counts as last. */
+const PAGE_ORDER: readonly string[] = ["/", ...NAV.map((item) => item.to)];
+const place = (pathname: string) => {
+  const i = PAGE_ORDER.indexOf(pathname.replace(/(.)\/$/, "$1"));
+  return i === -1 ? PAGE_ORDER.length : i;
+};
+
 export default function App() {
+  // Which way the page turns (plan §8): to a page further along the bar it swipes left, back to
+  // an earlier one it swipes right. Set while the view transition's update commits, before its
+  // animation starts; base.css reads it.
+  const { pathname } = useLocation();
+  const previous = useRef(pathname);
+  useLayoutEffect(() => {
+    if (previous.current === pathname) return;
+    document.documentElement.dataset.turn =
+      place(pathname) >= place(previous.current) ? "forward" : "back";
+    previous.current = pathname;
+  }, [pathname]);
+
   return (
     <>
       <SkipLink />
