@@ -1,0 +1,166 @@
+/* The shared pieces the pages are built from: buttons, link rows, cards, folds, notices,
+   the status pill and screenshots. Tokens only (tokens.css). */
+
+@layer base, ui, components, page;
+
+@layer ui {
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    min-height: var(--target);
+    padding-inline: var(--space-xl);
+    border: var(--hairline) solid transparent;
+    border-radius: var(--radius-control);
+    font: var(--label-large);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform var(--medium) var(--ease-spring),
+      background-color var(--quick) var(--ease-enter);
+  }
+  .btn:active {
+    transform: scale(var(--press-button));
+    transition-duration: var(--quick);
+    transition-timing-function: var(--ease-enter);
+  }
+  .primary {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .primary:hover {
+    background: var(--hover);
+    color: var(--on-primary);
+  }
+  .primary:active {
+    background: var(--pressed);
+  }
+  .quiet {
+    background: var(--surface);
+    color: var(--primary);
+    border-color: var(--border);
+  }
+  .quiet:hover {
+    background: var(--subtle);
+    color: var(--primary);
+  }
+  @media (forced-colors: active) {
+    .btn {
+      border-color: ButtonText;
+    }
+  }
+
+  /* A text link with a chevron, at least 48 px tall to tap. */
+  .linkRow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xxs);
+    min-height: var(--target);
+    font: var(--label-large);
+    text-decoration: none;
+  }
+  .linkRow:hover {
+    text-decoration: underline;
+  }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: var(--surface);
+    border: var(--hairline) solid var(--divider);
+    border-radius: var(--radius-card);
+    padding: var(--card-padding);
+  }
+  /* The one tinted card on a page (plan §15). */
+  .focal {
+    background: var(--selection);
+    border-color: transparent;
+  }
+  @media (prefers-contrast: more) {
+    .focal {
+      border-color: var(--text);
+    }
+  }
+
+  .caption {
+    margin: 0;
+    font: var(--body-small);
+    color: var(--secondary);
+  }
+  .eyebrow {
+    margin: 0;
+    font: var(--label-small);
+    letter-spacing: var(--label-small-tracking);
+    text-transform: uppercase;
+    color: var(--secondary);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Folds (<details>) ---------- */
+  .fold > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--target);
+    list-style: none;
+    cursor: pointer;
+    font: var(--label-large);
+    color: var(--text);
+    border-radius: var(--radius-control);
+  }
+  .fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  .fold > summary svg {
+    transition: transform var(--short) var(--ease-move);
+  }
+  .fold[open] > summary svg {
+    transform: rotate(180deg);
+  }
+
+  /* ---------- Status and notices ---------- */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-md);
+    border: var(--hairline) solid transparent;
+    border-radius: var(--radius-pill);
+    font: var(--label-large);
+  }
+  .success {
+    color: var(--success);
+    background: var(--success-surface);
+  }
+  @media (prefers-contrast: more) {
+    .status {
+      border-color: currentColor;
+    }
+  }
+
+  .notice {
+    display: flex;
+    gap: var(--space-md);
+    padding: var(--card-padding);
+    border: var(--hairline) solid transparent;
+    border-radius: var(--radius-card);
+    background: var(--information-surface);
+    color: var(--text);
+    text-align: start;
+  }
+  .notice > svg {
+    color: var(--information);
+  }
+  .notice p {
+    margin: 0;
+  }
+  @media (prefers-contrast: more) {
+    .notice {
+      border-color: var(--text);
+    }
+  }
+}

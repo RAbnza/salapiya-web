@@ -1,0 +1,145 @@
+/* Download (plan §15): at most 760 wide, centred. Tokens only. */
+
+@layer base, ui, components, page;
+
+@layer page {
+  .page {
+    max-width: var(--review-max);
+    margin-inline: auto;
+    padding: var(--space-xxl) var(--page-gutter) 0;
+  }
+  .page h1 {
+    margin: 0 0 var(--space-sm);
+    font: var(--headline-medium);
+  }
+  .page h2 {
+    margin: var(--space-xxl) 0 var(--space-md);
+    font: var(--title-large);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-xs);
+  }
+  .meta p {
+    margin: 0;
+    color: var(--secondary);
+  }
+  .metaFold {
+    margin-bottom: var(--space-xl);
+  }
+
+  .prose {
+    max-width: var(--reading-max);
+    margin: 0 0 var(--space-md);
+    color: var(--secondary);
+    font: var(--body-medium);
+  }
+
+  /* ---------- This device's card ---------- */
+  .devices {
+    display: grid;
+    gap: var(--card-gap);
+  }
+  .device {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  .page .device h2 {
+    margin: 0;
+    font: var(--title-large);
+  }
+  .deviceEyebrow {
+    color: var(--on-selection);
+  }
+  .device > a:first-of-type {
+    align-self: stretch;
+  }
+  .device strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .device > a:not(:first-of-type) {
+    align-self: flex-start;
+  }
+  @media (min-width: 600px) {
+    .device > a:first-of-type {
+      align-self: flex-start;
+    }
+  }
+
+  /* ---------- Other downloads ---------- */
+  .rows {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+  }
+  .row {
+    padding: var(--space-md) var(--card-padding);
+    border-top: var(--hairline) solid var(--divider);
+  }
+  /* No edge above the first row shown. On Windows the setup's row is on the card instead. */
+  .row:first-child,
+  :global(:root[data-platform="windows"]) .row[data-pick-hide="windows"]:first-child + .row {
+    border-top-width: 0;
+  }
+  .rowMain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+  }
+  .rowText {
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+  .rowTitle {
+    margin: 0;
+    font: var(--title-medium);
+  }
+  .rowButton {
+    padding-inline: var(--space-lg);
+  }
+  .hash {
+    margin: 0 0 var(--space-sm);
+    color: var(--text);
+    font: var(--body-small);
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+  .appleNote {
+    margin-top: var(--card-gap);
+  }
+
+  /* ---------- Install help ---------- */
+  .folds {
+    border-top: var(--hairline) solid var(--divider);
+  }
+  .folds > details {
+    border-bottom: var(--hairline) solid var(--divider);
+  }
+  .steps {
+    max-width: var(--reading-max);
+    margin: 0 0 var(--space-md);
+    padding-left: var(--space-xl);
+    font: var(--body-medium);
+  }
+  .steps li {
+    margin-bottom: var(--space-sm);
+  }
+  .code {
+    display: block;
+    margin: 0 0 var(--space-md);
+    padding: var(--space-md);
+    background: var(--subtle);
+    border-radius: var(--radius-control);
+    font-family: var(--font-mono);
+    font-size: inherit;
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,0 +1,51 @@
+@layer base, ui, components, page;
+
+@layer components {
+  .footer {
+    margin-top: var(--space-xxxl);
+    padding-block: var(--space-xxl);
+    border-top: var(--hairline) solid var(--divider);
+    color: var(--secondary);
+    font: var(--body-medium);
+  }
+  .inner {
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-lg);
+    margin-bottom: var(--space-md);
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+  }
+  .footer p {
+    max-width: var(--reading-max);
+    margin: 0 0 var(--space-sm);
+  }
+
+  /* Off screen until it has focus. */
+  .skip {
+    position: absolute;
+    left: var(--space-sm);
+    top: var(--space-sm);
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    padding-inline: var(--space-lg);
+    background: var(--raised);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-overlay);
+    font: var(--label-large);
+    transform: translateY(calc(-100% - var(--space-xxxl)));
+  }
+  .skip:focus {
+    transform: none;
+  }
+}

@@ -145,13 +145,15 @@ So the page can know a newer release exists but can't verify its files, and it n
 | Quality | ESLint, Prettier, `tsc --noEmit` | The same habits as salapiya-app's web tooling. |
 | Versions | Node 24.21.0 and pnpm 12.9.1, pinned (`engines`, `packageManager`, `.node-version`); every package at an exact version | The same as salapiya-app's root. TypeScript is 6.0.3, not 7, because typescript-eslint supports only up to 6.0. |
 
-Stage 2 installed only what it uses: React 19.3.1, React Router 7.18.8, Vite 8.4.4, TypeScript 6.0.3, Vitest 5.1.2, ESLint 10.17.0 with typescript-eslint 8.76.0 and the React hooks rules, and Prettier 3.10.3. The rest join in the stage that uses them: Material Symbols, `sharp`, Testing Library, Playwright and axe in stage 3, anime.js in stage 4. pnpm runs install scripts only for packages named in `pnpm-workspace.yaml`'s `allowBuilds`: today just esbuild.
+Stage 2 installed only what it uses: React 19.3.1, React Router 7.18.8, Vite 8.4.4, TypeScript 6.0.3, Vitest 5.1.2, ESLint 10.17.0 with typescript-eslint 8.76.0 and the React hooks rules, and Prettier 3.10.3. The rest join in the stage that uses them: anime.js in stage 4. pnpm runs install scripts only for packages named in `pnpm-workspace.yaml`'s `allowBuilds`: today just esbuild.
+
+Stage 3 added `@material-symbols/svg-400` 0.51.0, `sharp` 0.35.6, `@testing-library/react` 16.3.3 with its peer `@testing-library/dom` 10.4.2, `@playwright/test` 1.66.1 and `@axe-core/playwright` 4.14.1. One package outside the list above: `jsdom` 31.3.0, the browser stand-in Vitest needs to run Testing Library. It's maintained, runs offline and only ever runs in tests. sharp comes with prebuilt binaries for Windows and Linux, so it needs no install script either. Playwright's Chromium is a separate download, once per machine: `pnpm exec playwright install chromium`.
 
 **Not adding:** a UI component library (the app's look is simple to build from tokens), a state library (one small JSON file), a CMS, analytics, or a second animation library (CSS transitions cover hover and focus, anime.js the rest).
 
 ## 7. Vercel
 
-- **Project:** imported from the website's repository as plain static output (`"framework": null` in `vercel.json`, since `ssr: false` leaves no server to run). A build is `pnpm install --frozen-lockfile`, then `pnpm build`: `node scripts/fetch-release.mjs`, `react-router build`, then `node scripts/csp.mjs`. Vercel serves `build/client` as is.
+- **Project:** imported from the website's repository as plain static output (`"framework": null` in `vercel.json`, since `ssr: false` leaves no server to run). A build is `pnpm install --frozen-lockfile`, then `pnpm build`: `node scripts/fetch-release.mjs`, `node scripts/fetch-screenshots.mjs`, `react-router build`, then `node scripts/csp.mjs`. Vercel serves `build/client` as is.
 - **Production and previews:** `main` deploys to production; every pull request gets its own preview link.
 - **Plan:** Hobby (free). It's for personal, non-commercial projects, and Salapiya is free with no ads. Traffic stays tiny because the downloads come from GitHub, not Vercel.
 - **Settings it needs:**
@@ -160,7 +162,7 @@ Stage 2 installed only what it uses: React 19.3.1, React Router 7.18.8, Vite 8.4
 - **`vercel.json`:**
   - `cleanUrls`, the 404 page, long caching for hashed assets, short caching for HTML;
   - headers: `Referrer-Policy: strict-origin-when-cross-origin`; `X-Content-Type-Options: nosniff`; a `Permissions-Policy` that turns off camera, microphone and location; and a Content-Security-Policy header with the parts a `<meta>` tag can't carry: `frame-ancestors 'none'; object-src 'none'; base-uri 'self'`.
-- **The Content-Security-Policy itself** is in each page, as a `<meta>` tag. React Router writes five inline scripts into every prerendered page (scroll restoration, its context, the module imports, the data stream), and their text changes with each build, so a fixed header can't list their hashes. `scripts/csp.mjs` runs after the build, hashes each page's inline scripts and writes the policy first in its `<head>`: `default-src 'none'`, scripts from the site plus those hashes (never `unsafe-inline`), styles, images and fonts from the site, and `connect-src 'self' https://api.github.com`. GitHub's download hosts aren't in it: the release files are only linked, never fetched ([section 4](#4-staying-current-like-the-apps-updater)). Checked in stage 2: the built page hydrates in Edge with no violation, and Geist loads.
+- **The Content-Security-Policy itself** is in each page, as a `<meta>` tag. React Router writes five inline scripts into every prerendered page (scroll restoration, its context, the module imports, the data stream), and their text changes with each build, so a fixed header can't list their hashes. The site adds one of its own, first in `<head>` (`src/head-script.ts`): it puts back the Light or Dark choice and marks the platform before the page paints. `scripts/csp.mjs` runs after the build, hashes each page's inline scripts and writes the policy first in its `<head>`: `default-src 'none'`, scripts from the site plus those hashes (never `unsafe-inline`), styles, images and fonts from the site, and `connect-src 'self' https://api.github.com`. GitHub's download hosts aren't in it: the release files are only linked, never fetched ([section 4](#4-staying-current-like-the-apps-updater)). Checked in stage 2: the built page hydrates in Edge with no violation, and Geist loads.
 - **Address:** `salapiya.vercel.app` to start. On 19 December 2026 it answered `DEPLOYMENT_NOT_FOUND`, so no deployment holds it; a project named `salapiya` should get it. A custom domain can come later ([section 12](#12-decisions-to-make)). Vercel adds HTTPS either way.
 - **Node and pnpm on Vercel:** Vercel takes Node's major version from `engines` (24.x). For pnpm 12.9.1 from `packageManager`, the project sets `ENABLE_EXPERIMENTAL_COREPACK=1`.
 - **Off:** Vercel Web Analytics and Speed Insights.
@@ -321,19 +323,20 @@ The app's motion tokens, for anime.js and CSS:
 
 ### Icons, logos and images
 
-- **Icons:** Material Symbols Outlined at 24 px; 20 px inside buttons. An icon with a meaning has a label; a decorative one is hidden from screen readers.
+- **Icons:** Material Symbols Outlined at 24 px; 20 px inside buttons. An icon with a meaning has a label; a decorative one is hidden from screen readers. In 0.51.0 two names changed from the mockup: `smartphone` is now `mobile`, and `expand_more` is `keyboard_arrow_down`.
 - **Logos** (copy from `apps/salapiya/assets/branding/`, never redraw or recolour):
   - `horizontal/salapiya_horizontal_on_light.svg` and `…_on_dark.svg` for the header;
   - `vertical/…_on_light.svg` and `…_on_dark.svg` for Home's first view on a phone;
   - `mark/salapiya_mark.svg` for small places;
   - `display/*.png` as raster versions.
   - The SVGs are about 165 KB each because each one embeds PNG images. They're fine served compressed in the header, but for the favicon and the social preview I make PNGs once from `display/salapiya_mark.png`.
-- **Favicon and social preview:** made once from the mark (16, 32, 180 and 512 px) and a 1200 × 630 preview with the horizontal logo on `canvas`.
+- **Favicon and social preview:** made once from the mark (16, 32, 180 and 512 px) and a 1200 × 630 preview with the horizontal logo on `canvas`. `scripts/make-icons.mjs` makes them with sharp, only scaling the logo, and they're committed in `public/`. I run it again only if the logo changes. The preview's link is absolute (`https://salapiya.vercel.app/social-preview.png`, in `src/site.ts`), so it changes with the address.
 - **Screenshots:** the 24 in salapiya-app's `docs/screenshots/`:
   - phone (light and dark): `android-{light,dark}-{money,debts,history,life,shared}.png` and `android-light-getting-started.png`;
   - Windows (light and dark): `windows-{light,dark}-{overview,money,debts,history,life,shared}.png` and `windows-light-getting-started.png`.
 
-  Home uses a few, picked by the page's theme, each with alt text that says what's on screen.
+  Home uses 18 of them (Money, Debts, Groups and Life on both platforms, and the Windows Overview, each in light and dark), picked by the page's theme, each with alt text that says what's on screen.
+- **How screenshots reach the page:** `scripts/fetch-screenshots.mjs` fetches them from salapiya-app at the checked release's tag and converts each to AVIF and WebP with sharp: phone shots at most 720 wide, Windows at most 1440. The list and the alt text live in `src/content/screenshots.json`, which also keeps the git blob SHA of each image the alt text was written from. When salapiya-app retakes a screenshot, the build prints a warning so I check the alt text against the new image; it doesn't fail, so a release still rebuilds the site.
 
 ## 9. Words
 
@@ -373,7 +376,7 @@ I drafted this in stage 1, with 0.9.0's figures. Versions, sizes, dates and hash
   - **Syncs only if you connect Google:** "Connect Google to keep your phone and PC in step, and to use Groups. Until then, nothing syncs."
   - Link: "How Salapiya handles your records" (to Privacy).
 - **Download Salapiya** (the closing card): the same button and caption as the first view, "Other downloads", and "Free, with no ads and no account needed."
-- My own line, first person, under the card: *to write myself before stage 3.* It's signed "RAbnza, who builds Salapiya".
+- My own line, first person, under the card: "I built Salapiya to keep my money, my debts and the bills I share in one place, on my own phone and PC." It's signed "RAbnza, who builds Salapiya".
 - Screenshot alt text says what's on screen, for example "Money on a phone: Available money of ₱29,300.75 and a list of accounts". Each is written in stage 3 from the screenshot itself.
 
 **Download** (`/download`)
@@ -583,3 +586,10 @@ Download Salapiya · Version 0.9.0 · Published 15 Dec 2026 · ✓ Signature che
 | 19 Dec 2026 | React Router stays on 7 (7.18.8, maintained) though 8 is out; TypeScript is 6.0.3 for typescript-eslint. A custom `entry.server.tsx` replaces `@react-router/node` and `isbot`. Packages join in the stage that uses them. |
 | 19 Dec 2026 | A page can't read a release's files (no CORS on GitHub's download hosts), so layer 3 is the notice only and the version roll is dropped. |
 | 19 Dec 2026 | The Content-Security-Policy goes into each page as a `<meta>` tag with its inline scripts' hashes, written after the build by `scripts/csp.mjs`; `vercel.json` adds `frame-ancestors`. Vercel serves the static output with no framework preset. |
+| 19 Dec 2026 | My line on Home: "I built Salapiya to keep my money, my debts and the bills I share in one place, on my own phone and PC." |
+| 19 Dec 2026 | Stage 3: Home and Download, the bar, the skip link and the footer, the favicons and the social preview. Home is the stacked layout for now; the scroll story comes with anime.js in stage 4. |
+| 19 Dec 2026 | The platform pick is one small inline script in `<head>` that sets `data-platform` on `<html>`; CSS then hides the other platforms' options. The same script puts back the theme. Nothing flashes, React doesn't have to agree with it, and without JavaScript every option shows. |
+| 19 Dec 2026 | Home's buttons link the files themselves, from the checked release; "Other downloads" leads to Download. On Download, the card's smaller-file link is the arm64 file too. (The mockup pointed them at Download only because it had no real files.) |
+| 19 Dec 2026 | On a wide screen, Home's stacked layout puts the four parts in two columns under the first view, each with its Windows screenshot. The mockup's reduced-motion view kept them in the narrow left column with nothing beside them. |
+| 19 Dec 2026 | Styles sit in CSS cascade layers (base, ui, components, page), declared at the top of every stylesheet, because React Router doesn't load route styles after the shared ones. The show and hide rules for the theme and the platform stay outside the layers so they always win. |
+| 19 Dec 2026 | Screenshots come from salapiya-app at the release's tag, as AVIF and WebP, with their alt text in `src/content/screenshots.json`. `jsdom` joins the tests for Testing Library. |

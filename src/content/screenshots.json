@@ -1,0 +1,47 @@
+{
+  "android-money": {
+    "alt": "Money on a phone: Available money of ₱29,300.75, what needs you, and a list of accounts: Everyday bank, Mobile wallet and Cash wallet",
+    "light": "aa9e1677d842d296bfd7fe4541ac7e2339d9c718",
+    "dark": "e0c0170fa1f9986e4ca72e69fe051e1c56b2999f"
+  },
+  "android-debts": {
+    "alt": "Debts on a phone: What you owe of ₱63,010.00 with 2 overdue, and each debt with how many of its payments are logged",
+    "light": "16d4561b7323fb7db82f96dbaebde16e2cf361a9",
+    "dark": "ac6e8edc5206f7e2d5d892a2faabd7eb0f743aaa"
+  },
+  "android-shared": {
+    "alt": "Groups on a phone: create a group or join one with a code, then Household, where you're owed ₱1,969.74, and Boracay trip, where you owe ₱2,560.00",
+    "light": "519585f8abd3517c3da5762a843d81d4ee4ea7de",
+    "dark": "0350d48167083644daffb85da452f73714e8c742"
+  },
+  "android-life": {
+    "alt": "Life on a phone: today's 1 event and 2 things due, and the calendar for December 2026",
+    "light": "57324ee5a0f278b2323ebe71efc0058391798e2d",
+    "dark": "001cdb8c95dda432aa1777052c32f9a3cdff63dc"
+  },
+  "windows-overview": {
+    "alt": "Overview on Windows: Available money of ₱29,300.75, spent and earned this month, What you owe, a chart of each day's spending, and what's due in the next 7 days",
+    "light": "f9901502c7ef5bb754c220e8d49439781d89a9d5",
+    "dark": "696dad89288625f77875e2e6715c7e3db430c5b2"
+  },
+  "windows-money": {
+    "alt": "Money on Windows: Available money of ₱29,300.75, money in and out this month, and where your money is across three accounts",
+    "light": "0e9778e17410f46291713f02a2e57f2e1b1851c6",
+    "dark": "42115b718ede5f88903a9519719c25f06f296417"
+  },
+  "windows-debts": {
+    "alt": "Debts on Windows: What you owe of ₱63,010.00, what's overdue, the next payment, and a table of your debts with each one's progress",
+    "light": "85536cedb777e63df44b8cffa354cd46d040e2e5",
+    "dark": "a3c9654bb24b423baed82a7001eeee82d4e81a17"
+  },
+  "windows-shared": {
+    "alt": "Groups on Windows: Household, Boracay trip and New group, each with what you owe or are owed, and two archived groups below",
+    "light": "2d0b1f237cc2d81a7456865dad5dae06bc033bb4",
+    "dark": "0de165975c2d544a4ecaad92891fa1e459ec106d"
+  },
+  "windows-life": {
+    "alt": "Life on Windows: what's on today, this week and overdue, the calendar for December 2026, and today's task, card installment and event",
+    "light": "ac6c1bd4d3ad8260c3d9d135ac46d247c462a939",
+    "dark": "c3212ccf4080c5d43cd99d31210e77e5f0481caf"
+  }
+}

@@ -1,0 +1,253 @@
+/* Home, the stacked layout (plan §15). Tokens only. */
+
+@layer base, ui, components, page;
+
+@layer page {
+  /* ---------- First view and What it does ---------- */
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-xxxl);
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: var(--space-xxl) var(--space-xxxl);
+    text-align: center;
+  }
+  .heroLogo {
+    width: var(--logo-hero);
+    margin-bottom: var(--space-xl);
+  }
+  .heroLogo img {
+    width: 100%;
+  }
+  .headline {
+    max-width: 16ch;
+    margin: 0 0 var(--space-lg);
+    font: var(--display-medium);
+  }
+  .lede {
+    max-width: 34ch;
+    margin: 0 0 var(--space-xl);
+    color: var(--secondary);
+  }
+
+  .heroShot {
+    display: none;
+  }
+
+  .eyebrow {
+    margin-bottom: var(--space-md);
+  }
+  .tourTitle {
+    margin: 0 0 var(--space-xl);
+    font: var(--headline-medium);
+  }
+  .parts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxl);
+  }
+  .part {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .partHead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+  .partHead h3 {
+    margin: 0;
+    font: var(--title-large);
+  }
+  .partIcon {
+    display: grid;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    border-radius: var(--radius-control);
+    background: var(--subtle);
+  }
+  .part[data-accent="violet"] .partIcon {
+    color: var(--accent-violet);
+  }
+  .part[data-accent="teal"] .partIcon {
+    color: var(--accent-teal);
+  }
+  .part[data-accent="plum"] .partIcon {
+    color: var(--accent-plum);
+  }
+  .part[data-accent="ochre"] .partIcon {
+    color: var(--accent-ochre);
+  }
+  .part p {
+    max-width: var(--reading-max);
+    margin: 0;
+    color: var(--secondary);
+  }
+
+  /* Each part's own screenshot: the phone one on phones and tablets, Windows on a wide screen. */
+  .forPhone {
+    width: 100%;
+    max-width: 22rem;
+    margin: var(--space-sm) auto 0;
+  }
+  .forWindows {
+    display: none;
+    margin-top: var(--space-sm);
+  }
+
+  @media (min-width: 600px) {
+    .headline {
+      font: var(--display-large);
+    }
+  }
+
+  /* Wide: the text column left and the Windows Overview right, beside the first view. */
+  @media (min-width: 1000px) {
+    .story {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+    .hero {
+      grid-column: 1;
+      grid-row: 1;
+      align-items: flex-start;
+      padding-block: var(--space-xxl);
+      text-align: start;
+    }
+    .heroLogo {
+      display: none;
+    }
+    .heroShot {
+      display: block;
+      grid-column: 2;
+      grid-row: 1;
+      align-self: start;
+      margin-top: var(--space-xxl);
+    }
+    .tour {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .parts {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-xxl) var(--space-xxxl);
+    }
+    .forPhone {
+      display: none;
+    }
+    .forWindows {
+      display: block;
+    }
+  }
+
+  /* ---------- The other platform, records, the closing card ---------- */
+  .section {
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding: var(--space-xxxl) var(--page-gutter) 0;
+  }
+  .section h2 {
+    margin: 0 0 var(--space-sm);
+    font: var(--headline-medium);
+  }
+  .sectionLede {
+    max-width: var(--reading-max);
+    margin: 0 0 var(--space-xl);
+    color: var(--secondary);
+  }
+
+  .gallery {
+    display: grid;
+    gap: var(--card-gap);
+  }
+  .phones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--card-gap);
+  }
+  .wide {
+    display: none;
+  }
+  @media (min-width: 600px) {
+    .gallery {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  @media (min-width: 1000px) {
+    .small {
+      display: none;
+    }
+    .wide {
+      display: block;
+    }
+  }
+
+  .records {
+    display: grid;
+    gap: var(--card-gap);
+    margin-bottom: var(--space-lg);
+  }
+  @media (min-width: 600px) {
+    .records {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .record {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+  }
+  .record > svg {
+    margin-top: var(--space-xxs);
+    color: var(--primary);
+  }
+  .record h3 {
+    margin: 0 0 var(--space-xs);
+    font: var(--title-medium);
+  }
+  .record p {
+    margin: 0;
+    color: var(--secondary);
+    font: var(--body-medium);
+  }
+
+  .final {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+    padding-block: var(--space-xxl);
+    text-align: center;
+  }
+  .final h2 {
+    margin: 0;
+  }
+
+  .why {
+    max-width: var(--reading-max);
+    margin: var(--space-xxxl) auto 0;
+    color: var(--secondary);
+    text-align: center;
+  }
+  .why blockquote {
+    margin: 0 0 var(--space-sm);
+    color: var(--text);
+    font: var(--title-medium);
+  }
+  .why blockquote p {
+    margin: 0;
+  }
+  .why figcaption {
+    font: var(--body-medium);
+  }
+}

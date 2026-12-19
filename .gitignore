@@ -7,6 +7,8 @@ build/
 .react-router/
 .vercel/
 src/generated/
+test-results/
+playwright-report/
 .env
 .env.*
 *.log

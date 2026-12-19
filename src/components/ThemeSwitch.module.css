@@ -1,0 +1,28 @@
+@layer base, ui, components, page;
+
+@layer components {
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    min-height: var(--target);
+    min-width: var(--target);
+    padding-inline: var(--space-md);
+    border: var(--hairline) solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--text);
+    font: var(--label-large);
+    cursor: pointer;
+    transition: background-color var(--short) var(--ease-enter);
+  }
+  .switch:hover {
+    background: var(--subtle);
+  }
+  @media (forced-colors: active) {
+    .switch {
+      border-color: ButtonText;
+    }
+  }
+}

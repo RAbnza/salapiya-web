@@ -1,0 +1,16 @@
+@layer base, ui, components, page;
+
+@layer components {
+  .shot {
+    overflow: hidden;
+    background: var(--surface);
+    border: var(--hairline) solid var(--divider);
+    border-radius: var(--radius-card);
+  }
+  .shot img {
+    width: 100%;
+  }
+  .shot picture {
+    display: block;
+  }
+}

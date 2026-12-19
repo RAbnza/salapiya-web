@@ -1,0 +1,16 @@
+@layer base, ui, components, page;
+
+@layer components {
+  .icon {
+    width: var(--icon);
+    height: var(--icon);
+    flex: none;
+    fill: currentColor;
+  }
+
+  /* Inside buttons and links (plan §8: 20 px). */
+  .small {
+    width: var(--icon-in-button);
+    height: var(--icon-in-button);
+  }
+}

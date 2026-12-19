@@ -1,30 +1,102 @@
-/* The page's base. Values come from tokens.css only. */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* The page's base. Values come from tokens.css only.
+
+   Cascade layers keep the order right whichever stylesheet loads first: the base, then the
+   shared ui pieces, then components, then each page's own styles. Every CSS file starts with
+   the same @layer line. The show and hide rules further down stay outside any layer, so they
+   win over a component's own display. */
+@layer base, ui, components, page;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--text);
+    font: var(--body-large);
+  }
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  a {
+    color: var(--primary);
+    text-underline-offset: 0.2em;
+  }
+  a:hover {
+    color: var(--hover);
+  }
+  :focus-visible {
+    outline: var(--focus-width) solid var(--primary);
+    outline-offset: var(--focus-offset);
+  }
 }
-html {
-  -webkit-text-size-adjust: 100%;
+
+[hidden] {
+  display: none !important;
 }
-body {
-  margin: 0;
-  background: var(--canvas);
-  color: var(--text);
-  font: var(--body-large);
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-a {
-  color: var(--primary);
+
+/* Light and dark pairs (logos, screenshots): the system's choice, unless the theme switch
+   picked one. Only the shown image loads, since both are loading="lazy". These rules only
+   hide, so each element keeps its own display. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .only-dark {
+    display: none;
+  }
 }
-:focus-visible {
-  outline: var(--focus-width) solid var(--primary);
-  outline-offset: var(--focus-offset);
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .only-light {
+    display: none;
+  }
 }
+:root[data-theme="dark"] .only-light,
+:root[data-theme="light"] .only-dark {
+  display: none;
+}
+
+/* Controls that only work with JavaScript stay hidden without it. */
+:root:not(.js) .needs-js {
+  display: none;
+}
+
+/* The platform pick (plan §5). The head script sets data-platform on <html>; without it
+   (no JavaScript) or with "other", every file shows and there's no main button.
+   data-pick="‹platform›": that platform's own option, hidden when another one is picked.
+   data-pick="apple": the iPhone and Mac note, shown only to them.
+   data-pick-hide="‹platform›": hidden only for that platform. */
+:root[data-platform="windows"] [data-pick="android"],
+:root[data-platform="apple"] [data-pick="android"],
+:root[data-platform="android"] [data-pick="windows"],
+:root[data-platform="apple"] [data-pick="windows"],
+:root:not([data-platform="apple"]) [data-pick="apple"],
+:root[data-platform="windows"] [data-pick-hide="windows"],
+:root[data-platform="android"] [data-pick-hide="android"],
+:root[data-platform="apple"] [data-pick-hide="apple"] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0s !important;
+    transition-delay: 0s !important;
     animation: none !important;
   }
 }
