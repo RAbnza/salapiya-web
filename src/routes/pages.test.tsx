@@ -63,19 +63,20 @@ describe("What's new", () => {
     expect(within(newest).getByText("The 0.9 update.").tagName).toBe("P");
   });
 
-  it("shows every version in full while there are fewer than five", () => {
-    at("/whats-new", <WhatsNew history={HISTORY} />);
+  it("shows a single version in full, with no folds", () => {
+    at("/whats-new", <WhatsNew history={HISTORY.slice(0, 1)} />);
     expect(document.querySelectorAll("details")).toHaveLength(0);
-    expect(screen.getAllByRole("region")).toHaveLength(2);
+    expect(screen.getByRole("region", { name: "0.9.0 · 15 Dec 2026" })).toBeTruthy();
   });
 
-  it("from five versions on, keeps the newest open and folds the older ones", () => {
+  it("keeps the newest open, marked Latest, and folds every older one", () => {
     const many = ["1.2.0", "1.1.0", "1.0.0", "0.9.0", "0.8.0"].map((v, i) =>
       version(v, `2027-0${5 - i}-01T00:00:00Z`, `Notes for ${v}.`),
     );
-    expect(many).toHaveLength(FOLD_FROM);
+    expect(FOLD_FROM).toBe(2);
     at("/whats-new", <WhatsNew history={many} />);
-    expect(screen.getAllByRole("region")).toHaveLength(1);
+    const newest = screen.getByRole("region", { name: "1.2.0 · 1 May 2027" });
+    expect(within(newest).getByText("Latest")).toBeTruthy();
     const folds = [...document.querySelectorAll("details")];
     expect(folds.map((d) => d.querySelector("summary h2")?.textContent)).toEqual([
       "1.1.0 · 1 Apr 2027",

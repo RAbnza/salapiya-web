@@ -693,12 +693,9 @@ test.describe("the opening", () => {
     const page = await browser.newPage({ viewport: WIDE });
     await githubAnswers(page, "same");
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    // Once it has started moving, click a link in the bar under it.
-    await expect
-      .poll(() =>
-        page.locator("[data-opening-logo]").evaluate((el) => getComputedStyle(el).opacity),
-      )
-      .not.toBe("0");
+    // While the opening covers the page, click a link in the bar under it.
+    await expect(page.locator("[data-opening]")).toBeVisible();
+    expect(await isOpening(page)).toBe(true);
     await page
       .getByRole("navigation", { name: "Main" })
       .getByRole("link", { name: "Privacy" })
@@ -720,6 +717,45 @@ test.describe("the opening", () => {
     await plain.goto("/");
     await expect(plain.locator("[data-opening]")).toBeHidden();
     await context.close();
+  });
+});
+
+test.describe("the other pages' arrivals", () => {
+  const opacities = (page: Page) =>
+    page
+      .locator("[data-arrive]:visible")
+      .evaluateAll((parts) => parts.map((part) => Number(getComputedStyle(part).opacity)));
+
+  for (const path of ["/download", "/whats-new", "/privacy"]) {
+    test(`${path}: the first screen is whole, the rest comes in as it scrolls in`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(WIDE);
+      await page.goto(path, { waitUntil: "networkidle" });
+      // Whatever starts on screen is never hidden.
+      const onScreen = await page
+        .locator("[data-arrive]:visible")
+        .evaluateAll((parts) =>
+          parts
+            .filter((part) => part.getBoundingClientRect().top < window.innerHeight)
+            .map((part) => Number(getComputedStyle(part).opacity)),
+        );
+      expect(onScreen.every((o) => o === 1)).toBe(true);
+      await expect.poll(async () => (await opacities(page)).some((o) => o < 1)).toBe(true);
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      // The scroll smoothing eases into the end, so "whole" is within a hair of 1.
+      await expect
+        .poll(async () => (await opacities(page)).every((o) => o > 0.99), { timeout: 10_000 })
+        .toBe(true);
+    });
+  }
+
+  test("reduced motion shows every part at once", async ({ browser }) => {
+    const page = await browser.newPage({ viewport: WIDE, reducedMotion: "reduce" });
+    await githubAnswers(page, "same");
+    await page.goto("/privacy", { waitUntil: "networkidle" });
+    expect((await opacities(page)).every((o) => o === 1)).toBe(true);
+    await page.close();
   });
 });
 

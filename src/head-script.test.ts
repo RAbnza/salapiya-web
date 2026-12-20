@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { detectPlatform, HEAD_SCRIPT, MOTION_MEDIA, OPENING_KEY, THEME_KEY } from "./head-script";
+import {
+  detectPlatform,
+  HEAD_SCRIPT,
+  MOTION_MEDIA,
+  OPENING_INPUT,
+  OPENING_KEY,
+  THEME_KEY,
+} from "./head-script";
 
 const UA = {
   windows:
@@ -27,7 +34,7 @@ function run(
   const attributes = new Map<string, string>();
   const classes = new Set<string>();
   const documentElement = {
-    classList: { add: (c: string) => classes.add(c) },
+    classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c) },
     setAttribute: (k: string, v: string) => attributes.set(k, v),
   };
   const localStorage = {
@@ -45,11 +52,19 @@ function run(
             : query === MOTION_MEDIA.tall && !!media.tall,
       })
     : undefined;
+  const session = new Map<string, string>();
+  const listeners = new Map<string, () => void>();
+  const win = {
+    matchMedia,
+    addEventListener: (type: string, fn: () => void) => listeners.set(type, fn),
+    removeEventListener: (type: string) => listeners.delete(type),
+  };
   const sessionStorage = {
     getItem: (key: string) => {
       if (storageThrows) throw new Error("storage is off");
       return key === OPENING_KEY && openingSeen ? "seen" : null;
     },
+    setItem: (key: string, value: string) => session.set(key, value),
   };
   new Function(
     "document",
@@ -59,8 +74,8 @@ function run(
     "window",
     "matchMedia",
     HEAD_SCRIPT,
-  )({ documentElement }, { userAgent }, localStorage, sessionStorage, { matchMedia }, matchMedia);
-  return { attributes, classes };
+  )({ documentElement }, { userAgent }, localStorage, sessionStorage, win, matchMedia);
+  return { attributes, classes, session, listeners };
 }
 
 describe("detectPlatform", () => {
@@ -108,7 +123,10 @@ describe("the head script", () => {
   });
 
   it("marks the opening on a visit's first page only, and only with motion", () => {
-    expect(run(UA.windows, null).classes.has("opening")).toBe(true);
+    const first = run(UA.windows, null);
+    expect(first.classes.has("opening")).toBe(true);
+    // Seen from the moment it shows, so a click away before it plays doesn't bring it back.
+    expect(first.session.get(OPENING_KEY)).toBe("seen");
     expect(run(UA.windows, null, false, undefined, true).classes.has("opening")).toBe(false);
     expect(run(UA.windows, null, false, { reduce: true, tall: true }).classes.has("opening")).toBe(
       false,
@@ -116,6 +134,11 @@ describe("the head script", () => {
     expect(
       run(UA.windows, null, false, { reduce: false, tall: false }).classes.has("opening"),
     ).toBe(false);
+    // Any input takes it away at once, and then stops listening.
+    expect([...first.listeners.keys()]).toEqual([...OPENING_INPUT]);
+    first.listeners.get("pointerdown")?.();
+    expect(first.classes.has("opening")).toBe(false);
+    expect(first.listeners.size).toBe(0);
     // Storage off: no opening, but motion still runs.
     const off = run(UA.windows, null, true);
     expect([off.classes.has("opening"), off.classes.has("motion")]).toEqual([false, true]);

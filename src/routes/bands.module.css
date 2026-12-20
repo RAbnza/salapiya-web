@@ -1,0 +1,83 @@
+/* Download, What's new and Privacy in Home's look (plan §15, stage 7): a first view with a pill
+   and a heading, then bands, alternating canvas and surface. Tokens only. */
+
+@layer base, ui, components, page;
+
+@layer page {
+  /* ---------- The first view ---------- */
+  .top {
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding: var(--space-xxxl) var(--page-gutter) var(--space-section);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 var(--space-lg);
+    padding: var(--space-xs) var(--space-md);
+    border-radius: var(--radius-pill);
+    background: var(--selection);
+    color: var(--on-selection);
+    font: var(--label-large);
+    font-variant-numeric: tabular-nums;
+  }
+  .title {
+    max-width: 22ch;
+    margin: 0 0 var(--space-md);
+    font: var(--headline-medium);
+  }
+  .name {
+    color: var(--primary);
+  }
+  .lede {
+    max-width: var(--reading-max);
+    margin: 0 0 var(--space-xl);
+    color: var(--secondary);
+  }
+  @media (min-width: 600px) {
+    .title {
+      font: var(--display-medium);
+    }
+  }
+  @media (min-width: 1000px) {
+    .top {
+      padding-top: var(--space-section);
+    }
+  }
+
+  /* ---------- Bands ---------- */
+  .band {
+    padding-block: var(--space-section);
+  }
+  .surface {
+    background: var(--surface);
+    border-block: var(--hairline) solid var(--divider);
+  }
+  /* Two surface bands in a row share one edge. */
+  .surface + .surface {
+    border-top-width: 0;
+  }
+  .wrap {
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+  /* A page that's one reading column (What's new): its first view and bands share the width. */
+  .narrow {
+    max-width: calc(var(--review-max) + 2 * var(--page-gutter));
+  }
+  .heading {
+    margin: 0 0 var(--space-sm);
+    font: var(--headline-medium);
+  }
+  .sectionLede {
+    max-width: var(--reading-max);
+    margin: 0 0 var(--space-xxl);
+    color: var(--secondary);
+  }
+  @media (min-width: 1000px) {
+    .heading {
+      font: var(--display-medium);
+    }
+  }
+}

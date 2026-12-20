@@ -1,10 +1,8 @@
 // The opening's animation (see Opening.tsx), through src/motion.ts like all motion on the site.
 // Loaded only on a visit's first page, after the page is on screen.
-import { OPENING_CLASS, OPENING_KEY } from "../head-script";
+// The head script already marked it seen in sessionStorage when it showed it, and Opening.tsx
+// ends it on any input.
 import { type Step, startMotion } from "../motion";
-
-/** Any of these ends the opening at once: the page is already there under it. */
-const INPUT = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;
 
 /** Waits for an image to be ready to draw, but never longer than `limit` ms. */
 const ready = (img: HTMLImageElement | null, limit: number) =>
@@ -13,34 +11,18 @@ const ready = (img: HTMLImageElement | null, limit: number) =>
     new Promise((resolve) => setTimeout(resolve, limit)),
   ]);
 
-/** Plays the opening once and takes it away. Returns a function that stops it early. */
-export function playOpening(): () => void {
-  const root = document.documentElement;
+/**
+ * Plays the opening once and calls `done` when it's over (straight away if it can't play).
+ * Returns a function that stops it early.
+ */
+export function playOpening(done: () => void): () => void {
   const screen = document.querySelector<HTMLElement>("[data-opening]");
   const logo = document.querySelector<HTMLElement>("[data-opening-logo]");
   const track = document.querySelector<HTMLElement>("[data-opening-track]");
   const fill = document.querySelector<HTMLElement>("[data-opening-fill]");
-  try {
-    sessionStorage.setItem(OPENING_KEY, "seen");
-  } catch {
-    // Storage is off: the opening may play again on the next page load, that's all.
-  }
-
-  let ended = false;
-  const stops: (() => void)[] = [];
-  const end = () => {
-    if (ended) return;
-    ended = true;
-    for (const type of INPUT) window.removeEventListener(type, end, { capture: true });
-    root.classList.remove(OPENING_CLASS);
-    for (const stop of stops) stop();
-  };
   if (!screen || !logo || !track || !fill) {
-    end();
-    return end;
-  }
-  for (const type of INPUT) {
-    window.addEventListener(type, end, { capture: true, passive: true });
+    done();
+    return () => undefined;
   }
 
   const stopMotion = startMotion((motion) => {
@@ -97,17 +79,16 @@ export function playOpening(): () => void {
     // The logo file for the theme that shows (the other one is display: none).
     const shown = [...logo.querySelectorAll("img")].find((img) => img.getClientRects().length > 0);
     void ready(shown ?? null, long).then(() => {
-      if (cancelled || ended) return;
+      if (cancelled) return;
       played = motion.play(steps);
-      void played.done.then(end);
+      void played.done.then(done);
     });
     return () => {
       cancelled = true;
       played?.revert();
     };
   });
-  stops.push(stopMotion);
   // startMotion runs nothing with reduced motion or in a short window: then there's no opening.
-  if (!root.classList.contains("motion")) end();
-  return end;
+  if (!document.documentElement.classList.contains("motion")) done();
+  return stopMotion;
 }

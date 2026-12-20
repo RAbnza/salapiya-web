@@ -5,24 +5,43 @@
 //   (JavaScript on, no reduced motion, a window at least 560 tall) and only if this visit hasn't
 //   seen it. Otherwise this screen never shows.
 // - The page is under it the whole time and takes clicks straight away: any click, key, touch or
-//   scroll ends the opening at once, so it never delays anything.
+//   scroll ends the opening at once, from the first paint (the head script listens), so it never
+//   delays anything.
 // - If the script never runs, base.css takes the screen away after --opening-failsafe.
 import { useEffect } from "react";
 import logoDark from "../assets/brand/salapiya_vertical_on_dark.svg?url";
 import logoLight from "../assets/brand/salapiya_vertical_on_light.svg?url";
-import { OPENING_CLASS } from "../head-script";
+import { OPENING_CLASS, OPENING_INPUT as INPUT } from "../head-script";
 import styles from "./Opening.module.css";
 
 export function Opening() {
   useEffect(() => {
-    if (!document.documentElement.classList.contains(OPENING_CLASS)) return;
+    const root = document.documentElement;
+    if (!root.classList.contains(OPENING_CLASS)) return;
     let stop: (() => void) | undefined;
-    let gone = false;
+    let over = false;
+    const quiet = () => {
+      for (const type of INPUT) window.removeEventListener(type, end, { capture: true });
+    };
+    // The head script already takes the screen away on input; this also stops the animation.
+    function end() {
+      if (over) return;
+      over = true;
+      quiet();
+      root.classList.remove(OPENING_CLASS);
+      stop?.();
+    }
+    for (const type of INPUT) window.addEventListener(type, end, { capture: true, passive: true });
     void import("./opening-motion").then(({ playOpening }) => {
-      if (!gone) stop = playOpening();
+      if (over) return;
+      const stopPlaying = playOpening(end);
+      // It may have ended straight away (no motion allowed): then stop it now.
+      if (over) stopPlaying();
+      else stop = stopPlaying;
     });
     return () => {
-      gone = true;
+      over = true;
+      quiet();
       stop?.();
     };
   }, []);

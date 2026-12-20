@@ -5,7 +5,9 @@
 // - adds `motion` to <html> when Home's scroll story may run (plan §8, "Motion"), so Home is
 //   laid out for it from the first paint. src/motion.ts keeps it right after that;
 // - with motion, adds `opening` on a visit's first page, so the opening screen (src/components/
-//   Opening.tsx) covers the page from the first paint. sessionStorage says it has been seen.
+//   Opening.tsx) covers the page from the first paint. It marks it seen in sessionStorage right
+//   away, so a click that leaves the page before it plays doesn't bring it back on the next one,
+//   and any click, key, touch or scroll takes it away at once, even before the page's script runs.
 //
 // Without JavaScript none of this happens: the theme follows the system and every file shows.
 // scripts/csp.mjs allows this script by its hash, so its text must stay a fixed string.
@@ -19,8 +21,11 @@ export const MOTION_CLASS = "motion";
 
 /** On <html> while the opening plays: a visit's first page, with motion. */
 export const OPENING_CLASS = "opening";
-/** sessionStorage: set once the opening has played, so it plays once per visit. */
+/** sessionStorage: set as the opening is shown, so it plays once per visit. */
 export const OPENING_KEY = "salapiya.opening";
+
+/** Any of these ends the opening at once: the page is already there under it. */
+export const OPENING_INPUT = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;
 
 /** Under this height (a short window, or large text) Home stays stacked too. */
 export const MOTION_MIN_HEIGHT = 560;
@@ -60,6 +65,9 @@ export const HEAD_SCRIPT = [
   `else if(${PLATFORM_TEST.windows}.test(u))p="windows";`,
   'd.setAttribute("data-platform",p);',
   `if(window.matchMedia&&!matchMedia("${MOTION_MEDIA.reduce}").matches&&matchMedia("${MOTION_MEDIA.tall}").matches){d.classList.add("${MOTION_CLASS}");`,
-  `try{if(!sessionStorage.getItem("${OPENING_KEY}"))d.classList.add("${OPENING_CLASS}")}catch(e){}}`,
+  `try{if(!sessionStorage.getItem("${OPENING_KEY}")){sessionStorage.setItem("${OPENING_KEY}","seen");d.classList.add("${OPENING_CLASS}");`,
+  // Any input takes the opening away at once, even before the page's own script has loaded.
+  `var o=${JSON.stringify(OPENING_INPUT)},x=function(){d.classList.remove("${OPENING_CLASS}");for(var i=0;i<o.length;i++)window.removeEventListener(o[i],x,true)};`,
+  "for(var i=0;i<o.length;i++)window.addEventListener(o[i],x,{capture:true,passive:true})}}catch(e){}}",
   "})()",
 ].join("");

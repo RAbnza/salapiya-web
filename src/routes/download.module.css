@@ -1,37 +1,9 @@
-/* Download (plan §15): at most 760 wide, centred. Tokens only. */
+/* Download (plan §15; restyled in stage 7, "my device leads"). The first view, the bands and the
+   pill come from bands.module.css. Tokens only. */
 
 @layer base, ui, components, page;
 
 @layer page {
-  .page {
-    max-width: var(--review-max);
-    margin-inline: auto;
-    padding: var(--space-xxl) var(--page-gutter) 0;
-  }
-  .page h1 {
-    margin: 0 0 var(--space-sm);
-    font: var(--headline-medium);
-  }
-  .page h2 {
-    margin: var(--space-xxl) 0 var(--space-md);
-    font: var(--title-large);
-  }
-
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-sm) var(--space-md);
-    margin-bottom: var(--space-xs);
-  }
-  .meta p {
-    margin: 0;
-    color: var(--secondary);
-  }
-  .metaFold {
-    margin-bottom: var(--space-xl);
-  }
-
   .prose {
     max-width: var(--reading-max);
     margin: 0 0 var(--space-md);
@@ -39,58 +11,142 @@
     font: var(--body-medium);
   }
 
-  /* ---------- This device's card ---------- */
-  .devices {
+  /* ---------- The first view: this device's download, the app beside it ---------- */
+  .first {
     display: grid;
-    gap: var(--card-gap);
+    grid-template-columns: minmax(0, 1fr);
   }
-  /* A release newer than this page: under the card, before the other files. */
-  .newer {
-    margin-top: var(--card-gap);
+  .lead {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .devices {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  /* Without JavaScript (or on Linux) both platforms lead, Android under Windows with a line
+     between. When a platform is picked, the others are hidden and there's no line. */
+  :global(:root:not([data-platform="android"])) .device[data-pick="android"] {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-xl);
+    border-top: var(--hairline) solid var(--divider);
   }
   .device {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-sm);
   }
-  .page .device h2 {
+  .device h2 {
     margin: 0;
     font: var(--title-large);
   }
   .deviceEyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
     color: var(--on-selection);
   }
   .device > a:first-of-type {
     align-self: stretch;
+    margin-top: var(--space-xs);
   }
   .device strong {
     color: var(--text);
     font-weight: 600;
-  }
-  .device > a:not(:first-of-type) {
-    align-self: flex-start;
   }
   @media (min-width: 600px) {
     .device > a:first-of-type {
       align-self: flex-start;
     }
   }
+  /* A release newer than this page: under the download. */
+  .newer {
+    align-self: stretch;
+    margin-top: var(--card-gap);
+  }
+  .check {
+    align-self: stretch;
+    margin-top: var(--space-xl);
+  }
+  .check > details {
+    margin-top: var(--space-xs);
+  }
 
-  /* ---------- Other downloads ---------- */
+  /* The app beside the download: wide screens only, the window with the phone over its corner. */
+  .art {
+    display: none;
+  }
+  .window,
+  .phone {
+    box-shadow: var(--shadow-overlay);
+  }
+  @media (min-width: 1000px) {
+    .first {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--space-xxxl);
+      align-items: center;
+    }
+    .art {
+      display: block;
+      position: relative;
+      margin-bottom: var(--space-xxxl);
+    }
+    .phone {
+      position: absolute;
+      left: calc(-1 * var(--space-xxxl));
+      bottom: calc(-1 * var(--space-xxxl));
+      width: 26%;
+    }
+  }
+
+  /* ---------- Other downloads: a card per platform ---------- */
+  /* As many columns as fit; whatever this device hides, the rest share the row. */
+  .platforms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--card-gap);
+    align-items: start;
+  }
+  /* On the surface band, the cards take the page's own colour so they stand apart. */
+  .platform {
+    background: var(--canvas);
+    padding: 0;
+    overflow: hidden;
+  }
+  .platformHead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--card-padding);
+  }
+  .platformHead h3 {
+    margin: 0;
+    font: var(--title-large);
+  }
+  .platformHead p {
+    margin: 0;
+  }
+  .platformIcon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    border-radius: var(--radius-control);
+    background: var(--selection);
+    color: var(--on-selection);
+  }
   .rows {
     margin: 0;
     padding: 0;
-    overflow: hidden;
     list-style: none;
   }
   .row {
     padding: var(--space-md) var(--card-padding);
     border-top: var(--hairline) solid var(--divider);
-  }
-  /* No edge above the first row shown. On Windows the setup's row is on the card instead. */
-  .row:first-child,
-  :global(:root[data-platform="windows"]) .row[data-pick-hide="windows"]:first-child + .row {
-    border-top-width: 0;
   }
   .rowMain {
     display: flex;
@@ -117,15 +173,32 @@
     overflow-wrap: anywhere;
   }
   .appleNote {
-    margin-top: var(--card-gap);
+    align-self: start;
   }
 
-  /* ---------- Install help ---------- */
+  /* ---------- Installing: the two folds, then updating and checking by hand ---------- */
+  .install {
+    display: grid;
+    gap: var(--space-xxl) var(--space-xxxl);
+    margin-bottom: var(--space-xxl);
+  }
+
   .folds {
     border-top: var(--hairline) solid var(--divider);
   }
   .folds > details {
     border-bottom: var(--hairline) solid var(--divider);
+  }
+  .foldLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-md);
+    font: var(--title-medium);
+  }
+  /* Only the fold's arrow turns when it opens; the platform's icon stays put. */
+  .foldLabel svg {
+    color: var(--primary);
+    transform: none;
   }
   .steps {
     max-width: var(--reading-max);
@@ -136,14 +209,44 @@
   .steps li {
     margin-bottom: var(--space-sm);
   }
+  .notes {
+    display: grid;
+    gap: var(--space-xxl) var(--space-xxxl);
+  }
+  @media (min-width: 1000px) {
+    .notes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+  .note {
+    padding-top: var(--space-xl);
+    border-top: var(--focus-width) solid var(--primary);
+  }
+  .note > svg {
+    margin-bottom: var(--space-md);
+    color: var(--primary);
+  }
+  .note h3 {
+    margin: 0 0 var(--space-xs);
+    font: var(--title-medium);
+  }
+  .note p {
+    margin: 0 0 var(--space-md);
+    color: var(--secondary);
+    font: var(--body-medium);
+  }
+  .note p:last-child {
+    margin-bottom: 0;
+  }
   .code {
     display: block;
     margin: 0 0 var(--space-md);
     padding: var(--space-md);
     background: var(--subtle);
     border-radius: var(--radius-control);
+    font: var(--body-small);
     font-family: var(--font-mono);
-    font-size: inherit;
     overflow-wrap: anywhere;
   }
 }

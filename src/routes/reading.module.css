@@ -1,9 +1,10 @@
-/* What's new, Privacy and the 404: one reading column, at most 760 wide and centred like
-   Download. Tokens only. */
+/* What's new and Privacy (restyled in stage 7: a timeline, and topics with icons), and the 404.
+   The first view and the bands come from bands.module.css. Tokens only. */
 
 @layer base, ui, components, page;
 
 @layer page {
+  /* ---------- The 404: one centred column ---------- */
   .page {
     max-width: var(--review-max);
     margin-inline: auto;
@@ -18,59 +19,6 @@
     margin: 0 0 var(--space-xl);
     color: var(--secondary);
   }
-
-  /* Reading text: headings and paragraphs, nothing boxed in. */
-  .prose h2 {
-    margin: var(--space-xxl) 0 var(--space-sm);
-    font: var(--title-large);
-  }
-  .prose h3 {
-    margin: var(--space-xl) 0 var(--space-sm);
-    font: var(--title-medium);
-  }
-  .prose p,
-  .prose ul {
-    max-width: var(--reading-max);
-    margin: 0 0 var(--space-md);
-  }
-  .prose ul {
-    padding-left: var(--space-xl);
-  }
-  .prose li {
-    margin-bottom: var(--space-sm);
-  }
-
-  /* ---------- What's new ---------- */
-  .version {
-    border-top: var(--hairline) solid var(--divider);
-  }
-  .version:last-child {
-    border-bottom: var(--hairline) solid var(--divider);
-  }
-  .version > h2,
-  .version > summary h2 {
-    font-variant-numeric: tabular-nums;
-  }
-  .version > h2 {
-    margin-top: var(--space-xl);
-  }
-  /* An older version in a fold: its heading is the fold's label. */
-  .version > summary h2 {
-    margin: 0;
-    font: var(--title-large);
-  }
-  .version[open] > summary {
-    margin-bottom: var(--space-sm);
-  }
-  .version > :last-child {
-    margin-bottom: var(--space-xl);
-  }
-  .older {
-    margin: var(--space-xl) 0 0;
-    color: var(--secondary);
-  }
-
-  /* ---------- 404 ---------- */
   .lost {
     display: flex;
     flex-direction: column;
@@ -86,5 +34,151 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--space-md);
+  }
+
+  /* ---------- Reading text: headings and paragraphs, nothing boxed in ---------- */
+  .prose h3 {
+    margin: var(--space-xl) 0 var(--space-sm);
+    font: var(--title-medium);
+  }
+  .prose p,
+  .prose ul {
+    max-width: var(--reading-max);
+    margin: 0 0 var(--space-md);
+  }
+  .prose ul {
+    padding-left: var(--space-xl);
+  }
+  .prose li {
+    margin-bottom: var(--space-sm);
+  }
+  .prose > :last-child {
+    margin-bottom: 0;
+  }
+  .quiet {
+    margin: 0;
+    color: var(--secondary);
+  }
+
+  /* ---------- What's new: a line down the versions, a dot for each ---------- */
+  .timeline {
+    max-width: var(--review-max);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .entry {
+    position: relative;
+    padding: 0 0 var(--space-xxl) var(--space-xxl);
+  }
+  /* The line, from this dot down to the next. */
+  .entry::before {
+    content: "";
+    position: absolute;
+    top: var(--space-xl);
+    bottom: 0;
+    left: calc(var(--space-sm) - var(--hairline));
+    border-left: var(--focus-width) solid var(--divider);
+  }
+  .entry:last-child::before {
+    display: none;
+  }
+  /* The dot: hollow for older versions, filled for the newest. */
+  .entry::after {
+    content: "";
+    position: absolute;
+    top: var(--space-lg);
+    left: 0;
+    width: var(--space-lg);
+    height: var(--space-lg);
+    box-sizing: border-box;
+    border: var(--focus-width) solid var(--primary);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+  }
+  /* Level with the heading inside the newest version's card. */
+  .latest::after {
+    top: var(--space-xl);
+    background: var(--primary);
+    box-shadow: 0 0 0 var(--space-xs) var(--selection);
+  }
+  .entry h2 {
+    margin: 0;
+    font: var(--title-large);
+    font-variant-numeric: tabular-nums;
+  }
+  /* The newest version: a card with its notes open. */
+  .open {
+    padding: var(--card-padding);
+    border: var(--hairline) solid var(--divider);
+    border-radius: var(--radius-card);
+    background: var(--canvas);
+  }
+  .entryHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+  .entryHead > span {
+    margin: 0;
+  }
+  /* An older version: its heading is the fold's label, its notes inside. */
+  .older[open] > summary {
+    margin-bottom: var(--space-sm);
+  }
+  .after {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding-left: var(--space-xxl);
+  }
+  @media (prefers-contrast: more) {
+    .open {
+      border-color: var(--text);
+    }
+  }
+
+  /* ---------- Privacy: each topic a row, its icon and name beside its text ---------- */
+  .topic {
+    padding-block: var(--space-xxxl);
+  }
+  .topicRow {
+    display: grid;
+    gap: var(--space-lg) var(--space-xxxl);
+  }
+  .topicHead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+  .topicHead h2 {
+    margin: 0;
+    font: var(--headline-medium);
+  }
+  .topicIcon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    border-radius: var(--radius-control);
+    background: var(--selection);
+    color: var(--on-selection);
+  }
+  .topicText p {
+    max-width: var(--reading-max);
+    margin: 0 0 var(--space-md);
+  }
+  .topicText p:last-child {
+    margin-bottom: 0;
+  }
+  @media (min-width: 1000px) {
+    .topicRow {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+    }
   }
 }
